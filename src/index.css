@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+}
+
+@keyframes vnFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes vnTalkBounce {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.012);
+  }
+}
+
+@keyframes vnTenseShake {
+  0%, 100% {
+    transform: translateX(0px);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes emotePop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.75);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes emberDrift {
+  0% {
+    transform: translateY(0px) translateX(0px) scale(0.9);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-110px) translateX(28px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.animate-vn-float {
+  animation: vnFloat 4s ease-in-out infinite;
+}
+
+.animate-vn-talk {
+  animation: vnTalkBounce 0.34s ease-in-out infinite;
+}
+
+.animate-vn-tense {
+  animation: vnTenseShake 0.45s ease-in-out 2;
+}
+
+.animate-emote-pop {
+  animation: emotePop 0.35s ease-out forwards;
+}
+
+.animate-ember {
+  animation: emberDrift 6s ease-in-out infinite;
+}
+
+/* === Efek Shiny Eksklusif untuk True Ending === */
+@keyframes shinySweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  45%, 100% {
+    transform: translateX(240%) skewX(-24deg);
+  }
+}
+
+@keyframes shinyGlowPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 18px rgba(251, 191, 36, 0.32),
+      0 0 36px rgba(245, 158, 11, 0.16),
+      inset 0 0 18px rgba(253, 224, 71, 0.08);
+  }
+  50% {
+    box-shadow:
+      0 0 28px rgba(253, 224, 71, 0.52),
+      0 0 54px rgba(245, 158, 11, 0.28),
+      inset 0 0 24px rgba(254, 240, 138, 0.16);
+  }
+}
+
+@keyframes shinyTextShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+@keyframes shinyTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.7) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(45deg);
+  }
+}
+
+.shiny-card {
+  animation: shinyGlowPulse 3.2s ease-in-out infinite;
+}
+
+.shiny-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.shiny-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    115deg,
+    transparent 15%,
+    rgba(255, 250, 220, 0.12) 38%,
+    rgba(255, 252, 230, 0.55) 50%,
+    rgba(251, 191, 36, 0.2) 62%,
+    transparent 85%
+  );
+  animation: shinySweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.shiny-text {
+  background: linear-gradient(90deg, #fde047, #ffffff, #f59e0b, #fef08a, #fde047);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shinyTextShimmer 3.2s linear infinite;
+}
+
+.shiny-sparkle {
+  animation: shinyTwinkle 2.2s ease-in-out infinite;
+}
