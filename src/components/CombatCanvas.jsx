@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Flame, FlaskConical, HelpCircle, Heart, Home, Pause, Play, RotateCcw, Shield, Sparkles, Swords, Volume2, VolumeX, Wind, Zap } from 'lucide-react';
+import { Flame, FlaskConical, HelpCircle, Heart, Home, Pause, Play, RotateCcw, Settings, Shield, Sparkles, Swords, Volume2, VolumeX, Wind, Zap } from 'lucide-react';
+import { DIFFICULTY_LEVELS } from '../utils/settingsManager';
 import {
   getMuted,
   playCounterCrit,
@@ -34,15 +35,17 @@ const CINEMATIC_KO_HP_RATIO = 0.22; // Perfect Parry/Dodge saat HP musuh <= 22% 
  * - Outer (Hijau = Block / Merah = Dodge)
  * - Inner Gold (Emas = Perfect Parry / Perfect Dodge)
  */
-function getTimingZones(isHeavy, nadiaBuffActive, isMaster = false) {
+function getTimingZones(isHeavy, nadiaBuffActive, difficulty = 'normal') {
   if (nadiaBuffActive) {
-    return isMaster
-      ? { outerStart: 0.6, outerEnd: 0.96, goldStart: 0.76, goldEnd: 0.91 }
-      : { outerStart: 0.56, outerEnd: 0.98, goldStart: 0.74, goldEnd: 0.93 };
+    if (difficulty === 'story') return { outerStart: 0.50, outerEnd: 0.99, goldStart: 0.68, goldEnd: 0.96 };
+    if (difficulty === 'hard') return { outerStart: 0.58, outerEnd: 0.97, goldStart: 0.75, goldEnd: 0.92 };
+    if (difficulty === 'master') return { outerStart: 0.60, outerEnd: 0.96, goldStart: 0.77, goldEnd: 0.90 };
+    return { outerStart: 0.56, outerEnd: 0.98, goldStart: 0.74, goldEnd: 0.93 };
   }
-  return isMaster
-    ? { outerStart: 0.65, outerEnd: 0.95, goldStart: 0.80, goldEnd: 0.89 }
-    : { outerStart: 0.62, outerEnd: 0.96, goldStart: 0.78, goldEnd: 0.90 };
+  if (difficulty === 'story') return { outerStart: 0.54, outerEnd: 0.98, goldStart: 0.72, goldEnd: 0.94 };
+  if (difficulty === 'hard') return { outerStart: 0.64, outerEnd: 0.96, goldStart: 0.79, goldEnd: 0.895 };
+  if (difficulty === 'master') return { outerStart: 0.66, outerEnd: 0.95, goldStart: 0.805, goldEnd: 0.885 };
+  return { outerStart: 0.62, outerEnd: 0.96, goldStart: 0.78, goldEnd: 0.90 };
 }
 
 /**
@@ -173,23 +176,23 @@ export default function CombatCanvas({
   initialPlayerHp = null,
   stageBadge = null,
   difficulty = 'normal',
+  reduceShake = false,
   showTutorial = false,
   externalPaused = false,
+  onOpenSettings,
   onVictory,
   onDefeat,
   onRetry,
   onExitToMenu,
 }) {
-  const isMaster = difficulty === 'master';
+  const diffCfg = DIFFICULTY_LEVELS[difficulty] || DIFFICULTY_LEVELS.normal;
   const baseCfg = getEncounterConfig(day);
-  const cfg = isMaster
-    ? {
-        ...baseCfg,
-        damage: Math.round(baseCfg.damage * 1.2),
-        heavyDamage: baseCfg.heavyDamage ? Math.round(baseCfg.heavyDamage * 1.2) : undefined,
-        telegraphSec: Math.max(0.55, +(baseCfg.telegraphSec * 0.88).toFixed(2)),
-      }
-    : baseCfg;
+  const cfg = {
+    ...baseCfg,
+    damage: Math.max(6, Math.round(baseCfg.damage * diffCfg.damageMult)),
+    heavyDamage: baseCfg.heavyDamage ? Math.max(10, Math.round(baseCfg.heavyDamage * diffCfg.damageMult)) : undefined,
+    telegraphSec: Math.max(0.52, +(baseCfg.telegraphSec * diffCfg.telegraphMult).toFixed(2)),
+  };
   const challenge = getDailyChallenge(day);
   const initialWaves = cfg.waves || [
     { name: enemyName, maxHp: cfg.maxHp, maxPosture: cfg.maxPosture || 100, scale: cfg.scale },
@@ -273,6 +276,10 @@ export default function CombatCanvas({
     pausedRef.current = isPaused || isGuideOpen || externalPaused;
   }, [isPaused, isGuideOpen, externalPaused]);
 
+  useEffect(() => {
+    if (simRef.current) simRef.current.reduceShake = reduceShake;
+  }, [reduceShake]);
+
   const toggleMute = () => {
     const next = !muted;
     setMuted(next);
@@ -320,7 +327,7 @@ export default function CombatCanvas({
 
   const simRef = useRef({
     day,
-    isMaster,
+    difficulty: diffCfg.id,
     cfg: { ...cfg, scale: firstWave.scale },
     skills,
     waves: initialWaves,
@@ -937,7 +944,7 @@ export default function CombatCanvas({
 
     const atk = sim.activeAttack;
     if (atk && !atk.resolved && atk.type === 'normal') {
-      const zones = getTimingZones(false, sim.nadiaBuffTimer > 0, sim.isMaster);
+      const zones = getTimingZones(false, sim.nadiaBuffTimer > 0, sim.difficulty);
       if (atk.progress >= zones.goldStart && atk.progress <= zones.goldEnd) {
         resolvePerfectParry(sim);
         return;
@@ -975,7 +982,7 @@ export default function CombatCanvas({
 
     const atk = sim.activeAttack;
     if (atk && !atk.resolved && atk.type === 'heavy') {
-      const zones = getTimingZones(true, sim.nadiaBuffTimer > 0, sim.isMaster);
+      const zones = getTimingZones(true, sim.nadiaBuffTimer > 0, sim.difficulty);
       if (atk.progress >= zones.goldStart && atk.progress <= zones.goldEnd) {
         atk.resolved = true;
         sim.activeAttack = null;
@@ -1440,92 +1447,151 @@ export default function CombatCanvas({
 
   return (
     <div className="flex h-full w-full flex-col justify-between bg-slate-950 select-none">
-      {/* Top Combat HUD + Tombol QoL */}
-      <header className="mx-auto flex w-full max-w-4xl items-start justify-between gap-3 px-4 pt-3">
-        <HpBar label="Brian (Silat)" current={hud.playerHp} max={maxPlayerHp} color="bg-emerald-500" />
-        <div className="flex flex-col items-center pt-0.5">
-          {isMaster && (
-            <span className="mb-0.5 rounded-full border border-rose-400/70 bg-rose-500/20 px-2 py-0.5 text-[9px] font-black tracking-wider text-rose-200 uppercase">
-              Master Silat • 2x Koin
-            </span>
-          )}
-          <span className="text-[10px] font-bold tracking-widest text-orange-400 uppercase">
-            {stageBadge ||
-              (hud.totalWaves > 1
-                ? `WAVE ${hud.waveIndex + 1}/${hud.totalWaves}`
-                : cfg.style === 'miniboss'
-                ? `MINI BOSS • FASE ${hud.bossPhase}`
-                : hud.enraged
-                ? 'ENRAGE!'
-                : cfg.style === 'boss'
-                ? `FASE ${hud.bossPhase}`
-                : 'After Bell')}
-          </span>
-          <span className="text-sm font-black text-white">
-            {hud.combo > 1 ? `${hud.combo}x COMBO` : 'VS'}
-          </span>
-        </div>
-        <div className="flex-1">
-          <HpBar label={hud.enemyDisplayName} current={hud.enemyHp} max={hud.enemyMaxHp} color="bg-rose-500" alignRight />
-          {/* Bar Kuda-Kuda / Posture Musuh (Bisa Regenerasi) */}
-          <div className="mt-1">
-            <div className="mb-0.5 flex items-center justify-between text-[10px] font-bold">
-              <span className={hud.postureBroken ? 'animate-pulse text-amber-300' : 'text-amber-200/80'}>
-                {hud.postureBroken ? '★ KUDA-KUDA PECAH! (STRIKE!)' : `Kuda-Kuda: ${hud.enemyPosture}/${hud.enemyMaxPosture}`}
+      {/* Top Combat HUD + Tombol QoL (Responsif: 1 baris super ringkas di HP Landscape & Desktop) */}
+      <header className="compact-landscape-hud mx-auto w-full max-w-4xl px-2.5 pt-2 sm:px-4 sm:pt-3">
+        {/* Baris Mobile-Only: Info Fase/Combo + Tombol Kontrol */}
+        <div className="mb-1.5 flex items-center justify-between gap-2 sm:hidden">
+          <div className="flex items-center gap-1.5 min-w-0">
+            {diffCfg.id !== 'normal' && (
+              <span className={`rounded-full border px-1.5 py-0.5 text-[9px] font-black uppercase ${diffCfg.badgeClass}`}>
+                {diffCfg.shortTag}
               </span>
-              <span className="text-slate-400">Posture</span>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full border border-amber-500/40 bg-slate-900">
-              <div
-                className={`h-full transition-all duration-100 ${
-                  hud.postureBroken
-                    ? 'animate-pulse bg-gradient-to-r from-yellow-200 via-amber-400 to-yellow-200'
-                    : 'bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300'
-                }`}
-                style={{
-                  width: `${Math.min(100, (hud.enemyPosture / Math.max(1, hud.enemyMaxPosture)) * 100)}%`,
-                  marginLeft: 'auto',
-                }}
-              />
-            </div>
+            )}
+            <span className="truncate text-[10px] font-bold tracking-wider text-orange-400 uppercase">
+              {stageBadge ||
+                (hud.totalWaves > 1
+                  ? `WAVE ${hud.waveIndex + 1}/${hud.totalWaves}`
+                  : cfg.style === 'miniboss'
+                  ? `MINI BOSS • F${hud.bossPhase}`
+                  : hud.enraged
+                  ? 'ENRAGE!'
+                  : cfg.style === 'boss'
+                  ? `FASE ${hud.bossPhase}`
+                  : 'After Bell')}
+            </span>
+            {hud.combo > 1 && (
+              <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-black text-amber-300">
+                {hud.combo}x
+              </span>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={toggleMute}
+              className="rounded-lg border border-slate-700 bg-slate-900/90 p-1.5 text-slate-300"
+              title={muted ? 'Nyalakan Suara' : 'Matikan Suara'}
+            >
+              {muted ? <VolumeX className="h-3.5 w-3.5 text-slate-400" /> : <Volume2 className="h-3.5 w-3.5 text-orange-300" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsGuideOpen(true)}
+              className="rounded-lg border border-slate-700 bg-slate-900/90 p-1.5 text-sky-300"
+              title="Panduan Duel"
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPaused(true)}
+              className="rounded-lg border border-slate-700 bg-slate-900/90 p-1.5 text-slate-200"
+              title="Pause"
+            >
+              <Pause className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 pt-1">
-          <button
-            type="button"
-            onClick={toggleMute}
-            className="rounded-lg border border-slate-700 bg-slate-900/90 p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white"
-            title={muted ? 'Nyalakan Suara' : 'Matikan Suara'}
-          >
-            {muted ? <VolumeX className="h-4 w-4 text-slate-400" /> : <Volume2 className="h-4 w-4 text-orange-300" />}
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsGuideOpen(true)}
-            className="rounded-lg border border-slate-700 bg-slate-900/90 p-1.5 text-sky-300 transition hover:bg-slate-800"
-            title="Panduan Duel"
-          >
-            <HelpCircle className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsPaused(true)}
-            className="rounded-lg border border-slate-700 bg-slate-900/90 p-1.5 text-slate-200 transition hover:bg-slate-800"
-            title="Pause (Esc / P)"
-          >
-            <Pause className="h-4 w-4" />
-          </button>
+        {/* Baris Utama: HP Brian vs HP & Posture Musuh */}
+        <div className="grid grid-cols-2 items-start gap-2.5 sm:flex sm:items-start sm:justify-between sm:gap-3">
+          <HpBar label="Brian (Silat)" current={hud.playerHp} max={maxPlayerHp} color="bg-emerald-500" />
+
+          <div className="hidden flex-col items-center pt-0.5 sm:flex">
+            {diffCfg.id !== 'normal' && (
+              <span className={`mb-0.5 rounded-full border px-2 py-0.5 text-[9px] font-black tracking-wider uppercase ${diffCfg.badgeClass}`}>
+                {diffCfg.shortTag}
+              </span>
+            )}
+            <span className="text-[10px] font-bold tracking-widest text-orange-400 uppercase">
+              {stageBadge ||
+                (hud.totalWaves > 1
+                  ? `WAVE ${hud.waveIndex + 1}/${hud.totalWaves}`
+                  : cfg.style === 'miniboss'
+                  ? `MINI BOSS • FASE ${hud.bossPhase}`
+                  : hud.enraged
+                  ? 'ENRAGE!'
+                  : cfg.style === 'boss'
+                  ? `FASE ${hud.bossPhase}`
+                  : 'After Bell')}
+            </span>
+            <span className="text-sm font-black text-white">
+              {hud.combo > 1 ? `${hud.combo}x COMBO` : 'VS'}
+            </span>
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <HpBar label={hud.enemyDisplayName} current={hud.enemyHp} max={hud.enemyMaxHp} color="bg-rose-500" alignRight />
+            {/* Bar Kuda-Kuda / Posture Musuh (Bisa Regenerasi) */}
+            <div className="mt-1">
+              <div className="mb-0.5 flex items-center justify-between text-[9px] sm:text-[10px] font-bold">
+                <span className={`truncate ${hud.postureBroken ? 'animate-pulse text-amber-300' : 'text-amber-200/80'}`}>
+                  {hud.postureBroken ? '★ PECAH! (STRIKE!)' : `Posture: ${hud.enemyPosture}/${hud.enemyMaxPosture}`}
+                </span>
+                <span className="hidden text-slate-400 sm:inline">Kuda-Kuda</span>
+              </div>
+              <div className="h-1.5 sm:h-2 w-full overflow-hidden rounded-full border border-amber-500/40 bg-slate-900">
+                <div
+                  className={`h-full transition-all duration-100 ${
+                    hud.postureBroken
+                      ? 'animate-pulse bg-gradient-to-r from-yellow-200 via-amber-400 to-yellow-200'
+                      : 'bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300'
+                  }`}
+                  style={{
+                    width: `${Math.min(100, (hud.enemyPosture / Math.max(1, hud.enemyMaxPosture)) * 100)}%`,
+                    marginLeft: 'auto',
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="hidden items-center gap-1.5 pt-1 sm:flex">
+            <button
+              type="button"
+              onClick={toggleMute}
+              className="rounded-lg border border-slate-700 bg-slate-900/90 p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white"
+              title={muted ? 'Nyalakan Suara' : 'Matikan Suara'}
+            >
+              {muted ? <VolumeX className="h-4 w-4 text-slate-400" /> : <Volume2 className="h-4 w-4 text-orange-300" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsGuideOpen(true)}
+              className="rounded-lg border border-slate-700 bg-slate-900/90 p-1.5 text-sky-300 transition hover:bg-slate-800"
+              title="Panduan Duel"
+            >
+              <HelpCircle className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPaused(true)}
+              className="rounded-lg border border-slate-700 bg-slate-900/90 p-1.5 text-slate-200 transition hover:bg-slate-800"
+              title="Pause (Esc / P)"
+            >
+              <Pause className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Bar Status Ringkas: Feedback Singkat, Misi Tantangan, & Focus Mode */}
-      <div className="mx-auto mt-1 flex w-full max-w-4xl flex-wrap items-center justify-center gap-1.5 px-4">
-        <div className={`max-w-md truncate rounded-full border px-3 py-0.5 text-center text-[11px] font-semibold backdrop-blur-sm ${feedbackColor}`}>
+      {/* Bar Status Ringkas: Feedback Singkat, Misi Tantangan, & Focus Mode (disembunyikan di layar landscape sangat pendek agar arena maksimal) */}
+      <div className="compact-landscape-hide mx-auto mt-1 flex w-full max-w-4xl flex-wrap items-center justify-center gap-1 px-2.5 sm:gap-1.5 sm:px-4">
+        <div className={`max-w-full sm:max-w-md truncate rounded-full border px-2.5 py-0.5 text-center text-[10px] sm:text-[11px] font-semibold backdrop-blur-sm ${feedbackColor}`}>
           {hud.feedback}
         </div>
         <div
-          className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold transition ${
+          className={`rounded-full border px-2 py-0.5 text-[9px] sm:px-2.5 sm:text-[10px] font-bold transition ${
             hud.challengeDone
               ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200'
               : 'border-amber-400/40 bg-slate-900/80 text-amber-200/90'
@@ -1536,44 +1602,44 @@ export default function CombatCanvas({
           Misi: {challenge.label} (+{challenge.bonusCoins})
         </div>
         {hud.focusActive && (
-          <div className="animate-pulse rounded-full border border-yellow-300/80 bg-amber-500/25 px-2.5 py-0.5 text-[10px] font-black text-yellow-200 shadow-[0_0_12px_rgba(250,204,21,0.5)]">
-            ★ FOCUS (+50% CRIT)
+          <div className="animate-pulse rounded-full border border-yellow-300/80 bg-amber-500/25 px-2 py-0.5 text-[9px] sm:px-2.5 sm:text-[10px] font-black text-yellow-200 shadow-[0_0_12px_rgba(250,204,21,0.5)]">
+            ★ FOCUS (+50%)
           </div>
         )}
       </div>
 
       {/* HTML5 Canvas Arena */}
-      <div className="relative mx-auto flex w-full max-w-4xl flex-1 items-center justify-center px-3 py-2">
+      <div className="relative mx-auto flex min-h-0 w-full max-w-4xl flex-1 items-center justify-center overflow-hidden px-2 py-1 sm:px-3 sm:py-1.5">
         <canvas
           ref={canvasRef}
           width={800}
           height={360}
-          className="h-full max-h-[360px] w-full rounded-2xl border border-[#CBD5E1]/30 bg-slate-900 shadow-2xl object-contain"
+          className="h-full max-h-full w-auto max-w-full rounded-xl sm:rounded-2xl border border-[#CBD5E1]/30 bg-slate-900 shadow-2xl object-contain"
         />
       </div>
 
-      {/* Kontrol Item Taktis + Aksi Utama */}
-      <footer className="mx-auto w-full max-w-4xl px-4 pb-4">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-          <div className="flex items-center gap-2">
+      {/* Kontrol Item Taktis + Aksi Utama (Touch-First untuk HP Landscape) */}
+      <footer className="compact-landscape-hud mx-auto w-full max-w-4xl px-2.5 pb-2 sm:px-4 sm:pb-3">
+        <div className="compact-landscape-itembar mb-1.5 sm:mb-2 flex flex-wrap items-center justify-between gap-1.5 text-[10px] sm:text-[11px] text-slate-400">
+          <div className="flex items-center gap-1.5 truncate">
             {hasSupport ? (
               <span>
                 Support ({partnerName}): <strong className="text-[#F43F5E]">{hud.supportCharge}%</strong>
               </span>
             ) : (
-              <span className="text-slate-400">
-                {supportNote || 'Duel Solo (Tanpa Support)'}
+              <span className="truncate text-slate-400">
+                {supportNote || 'Duel Solo'}
               </span>
             )}
           </div>
 
           {/* Slot Item Taktis [1] [2] [3] */}
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             <button
               type="button"
               disabled={items.isotonic <= 0}
               onClick={() => handleUseItem('isotonic')}
-              className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition active:scale-95 ${
+              className={`flex items-center gap-1 rounded-lg sm:rounded-xl border px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-bold transition active:scale-95 ${
                 items.isotonic > 0
                   ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/30'
                   : 'cursor-not-allowed border-slate-800 bg-slate-900 text-slate-600'
@@ -1588,7 +1654,7 @@ export default function CombatCanvas({
               type="button"
               disabled={items.chalk <= 0}
               onClick={() => handleUseItem('chalk')}
-              className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition active:scale-95 ${
+              className={`flex items-center gap-1 rounded-lg sm:rounded-xl border px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-bold transition active:scale-95 ${
                 items.chalk > 0
                   ? 'border-amber-400/60 bg-amber-500/15 text-amber-200 hover:bg-amber-500/30'
                   : 'cursor-not-allowed border-slate-800 bg-slate-900 text-slate-600'
@@ -1603,7 +1669,7 @@ export default function CombatCanvas({
               type="button"
               disabled={items.flash <= 0}
               onClick={() => handleUseItem('flash')}
-              className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition active:scale-95 ${
+              className={`flex items-center gap-1 rounded-lg sm:rounded-xl border px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-bold transition active:scale-95 ${
                 items.flash > 0
                   ? 'border-sky-400/60 bg-sky-500/15 text-sky-200 hover:bg-sky-500/30'
                   : 'cursor-not-allowed border-slate-800 bg-slate-900 text-slate-600'
@@ -1617,10 +1683,10 @@ export default function CombatCanvas({
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
           <ActionButton
             onClick={handleStrike}
-            label={hud.postureBroken ? 'PAMUNGKAS!' : 'Strike'}
+            label={hud.postureBroken ? 'JURUS!' : 'Strike'}
             hotkey="A"
             icon={hud.postureBroken ? <Flame className="h-5 w-5" /> : <Swords className="h-5 w-5" />}
             styleClass={
@@ -1631,7 +1697,7 @@ export default function CombatCanvas({
           />
           <ActionButton
             onClick={handleParry}
-            label="Block / Parry"
+            label="Parry"
             hotkey="S"
             icon={<Shield className="h-5 w-5" />}
             styleClass="border-[#10B981]/80 bg-[#10B981]/25 text-emerald-200 hover:bg-[#10B981]/40"
@@ -1647,7 +1713,7 @@ export default function CombatCanvas({
             type="button"
             disabled={!hasSupport || hud.supportCharge < 100}
             onClick={handleSupport}
-            className={`relative flex flex-col items-center justify-center gap-1 rounded-2xl border-2 py-3 text-xs font-bold transition active:scale-95 ${
+            className={`compact-landscape-btn relative flex flex-col items-center justify-center gap-0.5 sm:gap-1 rounded-xl sm:rounded-2xl border-2 py-2.5 sm:py-3 text-[11px] sm:text-xs font-bold transition active:scale-95 ${
               !hasSupport
                 ? 'cursor-not-allowed border-slate-800 bg-slate-950/70 text-slate-600'
                 : hud.supportCharge >= 100
@@ -1696,6 +1762,16 @@ export default function CombatCanvas({
                 >
                   <RotateCcw className="h-4 w-4" />
                   Ulangi Duel
+                </button>
+              )}
+              {onOpenSettings && (
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  className="flex items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 py-2.5 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/25"
+                >
+                  <Settings className="h-4 w-4" />
+                  Pengaturan Aplikasi
                 </button>
               )}
               <button
@@ -1774,13 +1850,13 @@ export default function CombatCanvas({
 function HpBar({ label, current, max, color, alignRight = false }) {
   const pct = Math.max(0, Math.min(100, (current / max) * 100));
   return (
-    <div className={`flex-1 ${alignRight ? 'text-right' : 'text-left'}`}>
-      <div className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-200">
+    <div className={`min-w-0 flex-1 ${alignRight ? 'text-right' : 'text-left'}`}>
+      <div className="mb-1 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-200">
         {!alignRight && <span className="truncate">{label}</span>}
-        <span className="text-slate-300">{current}/{max}</span>
+        <span className="shrink-0 text-slate-300">{current}/{max}</span>
         {alignRight && <span className="truncate">{label}</span>}
       </div>
-      <div className="h-3 w-full overflow-hidden rounded-full border border-slate-700 bg-slate-800">
+      <div className="h-2.5 sm:h-3 w-full overflow-hidden rounded-full border border-slate-700 bg-slate-800">
         <div
           className={`h-full transition-all duration-200 ${color}`}
           style={{ width: `${pct}%`, marginLeft: alignRight ? 'auto' : 0 }}
@@ -1795,7 +1871,7 @@ function ActionButton({ onClick, label, hotkey, icon, styleClass }) {
     <button
       type="button"
       onClick={onClick}
-      className={`flex flex-col items-center justify-center gap-1 rounded-2xl border-2 py-3 text-xs font-bold transition active:scale-95 ${styleClass}`}
+      className={`compact-landscape-btn flex flex-col items-center justify-center gap-0.5 sm:gap-1 rounded-xl sm:rounded-2xl border-2 py-2.5 sm:py-3 text-[11px] sm:text-xs font-bold transition active:scale-95 ${styleClass}`}
     >
       {icon}
       <span>
@@ -1860,7 +1936,7 @@ function drawFighterSprite(ctx, img, x, groundY, targetHeight, flipX, state, t, 
 
 function drawArena(ctx, w, h, sim, t, bgImg, sprites = {}) {
   ctx.save();
-  if (sim.shakeTimer > 0) {
+  if (sim.shakeTimer > 0 && !sim.reduceShake) {
     const capped = Math.min(4.5, sim.shakeIntensity);
     ctx.translate((Math.random() - 0.5) * capped * 1.4, (Math.random() - 0.5) * capped * 1.4);
   }
@@ -2254,7 +2330,7 @@ function drawArena(ctx, w, h, sim, t, bgImg, sprites = {}) {
     ctx.fill();
     ctx.stroke();
 
-    const zones = getTimingZones(isHeavy, sim.nadiaBuffTimer > 0, sim.isMaster);
+    const zones = getTimingZones(isHeavy, sim.nadiaBuffTimer > 0, sim.difficulty);
 
     // Zona luar (Block hijau / Dodge merah)
     const outerX = bx + barW * zones.outerStart;

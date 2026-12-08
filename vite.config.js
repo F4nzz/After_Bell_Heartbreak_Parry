@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { cloudflare } from '@cloudflare/vite-plugin';
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), VitePWA({
@@ -14,7 +15,7 @@ export default defineConfig({
       theme_color: '#1E1B4B',
       background_color: '#0F172A',
       display: 'standalone',
-      orientation: 'any',
+      orientation: 'landscape',
       icons: [
         {
           src: '/icons/icon-192.png',
@@ -32,5 +33,5 @@ export default defineConfig({
     workbox: {
       globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg}'],
     },
-  })],
+  }), cloudflare()],
 });

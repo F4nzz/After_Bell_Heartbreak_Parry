@@ -5,6 +5,8 @@
 
 let audioCtx = null;
 let isMuted = false;
+let bgmVolume = 0.8;
+let sfxVolume = 1.0;
 let bgmTimer = null;
 let currentBgmTrack = null;
 let currentBgmTempo = 1;
@@ -44,8 +46,19 @@ export function getMuted() {
   return isMuted;
 }
 
-function playTone({ freq = 440, endFreq = null, type = 'sine', duration = 0.1, gain = 0.12, delay = 0 }) {
+export function setBgmVolume(pct) {
+  bgmVolume = Math.max(0, Math.min(1, Number(pct) / 100));
+}
+
+export function setSfxVolume(pct) {
+  sfxVolume = Math.max(0, Math.min(1, Number(pct) / 100));
+}
+
+function playTone({ freq = 440, endFreq = null, type = 'sine', duration = 0.1, gain = 0.12, delay = 0, channel = 'sfx' }) {
   if (isMuted) return;
+  const volMult = channel === 'bgm' ? bgmVolume : sfxVolume;
+  const finalGain = gain * volMult;
+  if (finalGain <= 0.001) return;
   const ctx = getCtx();
   if (!ctx) return;
 
@@ -65,7 +78,7 @@ function playTone({ freq = 440, endFreq = null, type = 'sine', duration = 0.1, g
   filter.Q.setValueAtTime(0.8, now);
 
   vol.gain.setValueAtTime(0.001, now);
-  vol.gain.linearRampToValueAtTime(gain, now + 0.012);
+  vol.gain.linearRampToValueAtTime(finalGain, now + 0.012);
   vol.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
   osc.connect(filter);
@@ -129,6 +142,7 @@ export function startBgm(trackName, tempoMultiplier = 1) {
         type: pattern.leadType,
         duration: (intervalMs / 1000) * 0.85,
         gain: pattern.leadGain,
+        channel: 'bgm',
       });
     }
     if (bass > 0) {
@@ -137,6 +151,7 @@ export function startBgm(trackName, tempoMultiplier = 1) {
         type: 'sine',
         duration: (intervalMs / 1000) * 0.9,
         gain: pattern.leadGain * 1.15,
+        channel: 'bgm',
       });
     }
     bgmStep += 1;

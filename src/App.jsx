@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Award, Coins, Flame, MessageCircle, Play, RotateCcw, Shield, ShoppingBag, Swords, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
+import { Award, Coins, Flame, Maximize2, MessageCircle, Minimize2, Play, RotateCcw, Settings, Shield, ShoppingBag, Swords, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
 import CanteenShopModal from './components/CanteenShopModal';
 import CharacterPortrait from './components/CharacterPortrait';
 import CombatCanvas from './components/CombatCanvas';
 import EndingGallery from './components/EndingGallery';
 import PhoneChatModal from './components/PhoneChatModal';
 import PrepActivityModal from './components/PrepActivityModal';
+import RotatePhoneOverlay from './components/RotatePhoneOverlay';
+import SettingsModal from './components/SettingsModal';
 import VisualNovelStage from './components/VisualNovelStage';
 import {
   DAY_COMBAT_ENCOUNTERS,
@@ -14,8 +16,9 @@ import {
   STORY_NODES,
   evaluateEnding,
 } from './data/storyScript';
-import { DEFAULT_SAVE, loadGame, saveGame } from './utils/saveManager';
-import { getMuted, setMuted, startBgm, stopBgm, unlockAudio } from './utils/soundSynth';
+import { DEFAULT_SAVE, clearSave, loadGame, saveGame } from './utils/saveManager';
+import { DIFFICULTY_LEVELS, TEXT_SPEED_MS, loadSettings, saveSettings } from './utils/settingsManager';
+import { getMuted, setBgmVolume, setMuted, setSfxVolume, startBgm, stopBgm, unlockAudio } from './utils/soundSynth';
 
 const PRACTICE_OPPONENTS = [
   {
@@ -118,6 +121,8 @@ export default function App() {
   const [showPrepModal, setShowPrepModal] = useState(false);
   const [showPracticeModal, setShowPracticeModal] = useState(false);
   const [showNewGameModal, setShowNewGameModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [appSettings, setAppSettings] = useState(() => loadSettings());
   const [practiceTab, setPracticeTab] = useState('modes'); // 'modes' | 'records'
   const [stageReplayDay, setStageReplayDay] = useState(null);
   const [practiceConfig, setPracticeConfig] = useState({
@@ -130,6 +135,26 @@ export default function App() {
   const [lastCombatMode, setLastCombatMode] = useState('story'); // 'story' | 'practice' | 'stage_replay' | 'boss_rush' | 'endless'
   const [lastCombatStats, setLastCombatStats] = useState(null);
   const [muted, setLocalMuted] = useState(() => getMuted());
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen?.();
+        await screen.orientation?.lock?.('landscape').catch(() => {});
+      } else {
+        await document.exitFullscreen?.();
+      }
+    } catch {
+      // Abaikan jika browser membatasi fullscreen API
+    }
+  };
   const [titleCard, setTitleCard] = useState(null); // { eyebrow, title, subtitle }
   const [toastNotice, setToastNotice] = useState(null);
   const titleCardTimerRef = useRef(null);
@@ -145,6 +170,28 @@ export default function App() {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastNotice(text);
     toastTimerRef.current = setTimeout(() => setToastNotice(null), 2200);
+  };
+
+  useEffect(() => {
+    setBgmVolume(appSettings.bgmVolume);
+    setSfxVolume(appSettings.sfxVolume);
+    saveSettings(appSettings);
+  }, [appSettings]);
+
+  const handleUpdateSettings = (patch) => {
+    setAppSettings((prev) => ({ ...prev, ...patch }));
+  };
+
+  const handleResetAllData = () => {
+    clearSave();
+    setShowSettingsModal(false);
+    setHasSave(false);
+    setDayRoute(null);
+    setDailyBuff({ bonusHp: 0, bonusSupport: 0 });
+    setPendingNodeId(null);
+    setGameState({ ...DEFAULT_SAVE });
+    setScreen('menu');
+    pushToast('Seluruh data save berhasil dihapus bersih!');
   };
 
   const toggleMenuMute = () => {
@@ -218,9 +265,9 @@ export default function App() {
     startFreshRun(false);
   };
 
-  const toggleDifficulty = () => {
+  const handleChangeDifficulty = (nextDiff) => {
+    if (!DIFFICULTY_LEVELS[nextDiff]) return;
     setGameState((prev) => {
-      const nextDiff = prev.difficulty === 'master' ? 'normal' : 'master';
       const next = { ...prev, difficulty: nextDiff };
       saveGame(next);
       return next;
@@ -428,12 +475,13 @@ export default function App() {
   };
 
   const handleCombatVictory = (stats = {}) => {
-    const isMaster = gameState.difficulty === 'master';
-    const coinMult = isMaster ? 2 : 1;
+    const diffCfg = DIFFICULTY_LEVELS[gameState.difficulty] || DIFFICULTY_LEVELS.normal;
+    const isMaster = diffCfg.id === 'master';
+    const coinMult = diffCfg.coinMult || 1;
 
     // Mode Endless Survival: Terus lanjut gelombang tanpa batas (+18 HP heal & +20 Koin/wave)
     if (endless.active) {
-      const waveCoins = 20 * coinMult;
+      const waveCoins = Math.round(20 * coinMult);
       const clearedWaves = endless.wave;
       const nextWave = endless.wave + 1;
       const nextHp = Math.min(stats.maxHp || 100, (stats.hpLeft || 50) + 18);
@@ -471,8 +519,8 @@ export default function App() {
       return;
     }
 
-    const rankCoins = (stats.rank === 'S' ? 45 : stats.rank === 'A' ? 35 : stats.rank === 'B' ? 25 : 15) * coinMult;
-    const challengeBonus = (stats.challengeCompleted ? (stats.challengeBonusCoins || 0) : 0) * coinMult;
+    const rankCoins = Math.round((stats.rank === 'S' ? 45 : stats.rank === 'A' ? 35 : stats.rank === 'B' ? 25 : 15) * coinMult);
+    const challengeBonus = Math.round((stats.challengeCompleted ? (stats.challengeBonusCoins || 0) : 0) * coinMult);
     const totalCoinsEarned = rankCoins + challengeBonus;
     setLastCombatStats({ ...stats, coinsEarned: totalCoinsEarned, rankCoins, challengeBonus, isMaster });
 
@@ -620,6 +668,7 @@ export default function App() {
 
   const renderGlobalOverlays = () => (
     <>
+      <RotatePhoneOverlay />
       {toastNotice && (
         <div className="animate-emote-pop pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full border border-rose-300/60 bg-slate-950/90 px-4 py-1.5 text-xs font-bold text-rose-200 shadow-2xl backdrop-blur-md">
           {toastNotice}
@@ -686,6 +735,21 @@ export default function App() {
           </div>
         </div>
       )}
+      {/* Modal Pengaturan Aplikasi (Settings Apps) — dapat dibuka dari Menu, VN, maupun Pause Combat */}
+      {showSettingsModal && (
+        <SettingsModal
+          settings={appSettings}
+          muted={muted}
+          difficulty={gameState.difficulty || 'normal'}
+          isFullscreen={isFullscreen}
+          onUpdateSettings={handleUpdateSettings}
+          onToggleMute={toggleMenuMute}
+          onChangeDifficulty={handleChangeDifficulty}
+          onToggleFullscreen={toggleFullscreen}
+          onResetAllData={handleResetAllData}
+          onClose={() => setShowSettingsModal(false)}
+        />
+      )}
     </>
   );
 
@@ -726,11 +790,13 @@ export default function App() {
           affinity={gameState.affinity}
           coins={gameState.coins || 0}
           prepDone={gameState.prepDoneDay === gameState.day}
-          isModalOpen={showShopModal || showPrepModal || Boolean(titleCard)}
+          textSpeedMs={TEXT_SPEED_MS[appSettings.textSpeed] ?? 20}
+          isModalOpen={showShopModal || showPrepModal || showSettingsModal || Boolean(titleCard)}
           onAdvance={handleAdvance}
           onSelectChoice={handleSelectChoice}
           onOpenShop={() => setShowShopModal(true)}
           onOpenPrep={() => setShowPrepModal(true)}
+          onOpenSettings={() => setShowSettingsModal(true)}
           onSkip={handleSkipStory}
           onBackToMenu={() => setScreen('menu')}
         />
@@ -813,8 +879,10 @@ export default function App() {
               : null
           }
           difficulty={effectiveDifficulty}
+          reduceShake={appSettings.reduceShake}
           showTutorial={!bossRush.active && !endless.active && !stageReplayDay && (isPracticeMode || gameState.day === 1)}
-          externalPaused={Boolean(titleCard)}
+          externalPaused={Boolean(titleCard) || showSettingsModal}
+          onOpenSettings={() => setShowSettingsModal(true)}
           onVictory={handleCombatVictory}
           onDefeat={handleCombatDefeat}
           onRetry={() => setCombatKey((k) => k + 1)}
@@ -1150,10 +1218,10 @@ export default function App() {
     );
   }
 
-  // === MAIN MENU (Screen Title menyatu dengan palet senja artwork) ===
+  // === MAIN MENU (Full-Bleed Landscape di HP Mendatar & Desktop; Card-Hero fallback jika Portrait) ===
   return (
-    <main className="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-[#120A10] px-4 py-5 sm:px-8 lg:px-14">
-      {/* Background Artwork Title Screen HD Asli (Full-Bleed Tanpa Kompresi) */}
+    <main className="relative flex h-dvh flex-col justify-between overflow-hidden bg-[#120A10] px-3.5 py-2.5 sm:px-8 sm:py-4 lg:px-14 lg:py-5">
+      {/* Background Artwork Title Screen HD Asli (Full-Bleed tajam di Landscape & Desktop) */}
       <img
         src="/assets/bg-title-screen.jpg"
         alt="After Bell: Heartbreak Parry Title Background"
@@ -1162,7 +1230,7 @@ export default function App() {
       />
       {/* Warm Sunset Vignette agar tombol menyatu alami */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14090F]/75 via-[#14090F]/20 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0D060A]/85 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 sm:h-28 bg-gradient-to-t from-[#0D060A]/85 to-transparent" />
 
       {/* Partikel Bara Api Senja Melayang */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -1180,25 +1248,45 @@ export default function App() {
         ))}
       </div>
 
-      {/* Top Bar: Chapter 1 & Audio (Warm Glass) */}
+      {/* Top Bar: Chapter 1, Fullscreen & Audio (Warm Glass) */}
       <div className="relative z-20 flex w-full items-center justify-between gap-2">
-        <span className="rounded-full border border-amber-200/25 bg-[#1A0E14]/60 px-3.5 py-1 text-[11px] font-bold tracking-widest text-amber-200/95 uppercase backdrop-blur-md">
+        <span className="rounded-full border border-amber-200/25 bg-[#1A0E14]/70 px-3 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-bold tracking-widest text-amber-200/95 uppercase backdrop-blur-md">
           Chapter 1 • Gerbang Senja
         </span>
-        <button
-          type="button"
-          onClick={toggleMenuMute}
-          className="flex items-center gap-1.5 rounded-full border border-amber-200/25 bg-[#1A0E14]/60 px-3.5 py-1 text-[11px] font-semibold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/60 hover:bg-[#2A141E]/80"
-          title={muted ? 'Nyalakan Audio' : 'Matikan Audio'}
-        >
-          {muted ? <VolumeX className="h-3.5 w-3.5 text-slate-400" /> : <Volume2 className="h-3.5 w-3.5 text-amber-300" />}
-          <span>{muted ? 'Audio Mati' : 'Audio Aktif'}</span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="flex items-center gap-1 rounded-full border border-amber-200/25 bg-[#1A0E14]/70 px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/60 hover:bg-[#2A141E]/80"
+            title={isFullscreen ? 'Keluar Fullscreen' : 'Layar Penuh (Fullscreen)'}
+          >
+            {isFullscreen ? <Minimize2 className="h-3.5 w-3.5 text-amber-300" /> : <Maximize2 className="h-3.5 w-3.5 text-amber-300" />}
+            <span>{isFullscreen ? 'Normal' : 'Fullscreen'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleMenuMute}
+            className="flex items-center gap-1.5 rounded-full border border-amber-200/25 bg-[#1A0E14]/70 px-3 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/60 hover:bg-[#2A141E]/80"
+            title={muted ? 'Nyalakan Audio' : 'Matikan Audio'}
+          >
+            {muted ? <VolumeX className="h-3.5 w-3.5 text-slate-400" /> : <Volume2 className="h-3.5 w-3.5 text-amber-300" />}
+            <span>{muted ? 'Mati' : 'Audio'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowSettingsModal(true)}
+            className="flex items-center gap-1 rounded-full border border-amber-200/25 bg-[#1A0E14]/70 px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/60 hover:bg-[#2A141E]/80"
+            title="Pengaturan Aplikasi"
+          >
+            <Settings className="h-3.5 w-3.5 text-amber-300" />
+            <span className="hidden sm:inline">Setting</span>
+          </button>
+        </div>
       </div>
 
-      {/* Menu Ringkas & Menyatu Tepat di Bawah Logo */}
-      <div className="relative z-10 my-auto flex w-full flex-1 items-center justify-center pt-44 md:block md:pt-0">
-        <div className="flex w-full max-w-[268px] flex-col gap-2 md:absolute md:left-[21%] md:top-[53%] md:-translate-x-1/2">
+      {/* Menu Ringkas & Menyatu Tepat di Bawah Logo Kiri (Landscape HP & Desktop) */}
+      <div className="relative z-10 my-auto flex w-full flex-1 items-end pb-1 sm:block sm:pb-0">
+        <div className="compact-landscape-menu mx-auto flex w-full max-w-[268px] flex-col gap-1.5 sm:absolute sm:left-[21%] sm:top-[50%] sm:-translate-x-1/2 sm:gap-2">
           {hasSave ? (
             <button
               type="button"
@@ -1275,7 +1363,7 @@ export default function App() {
       </div>
 
       {/* Footer Info Minimalis */}
-      <div className="relative z-20 flex w-full items-center justify-between text-[11px] font-semibold text-amber-100/70">
+      <div className="compact-landscape-hide relative z-20 flex w-full items-center justify-between text-[11px] font-semibold text-amber-100/70">
         <span>v1.0.0-PROD</span>
         <span className="hidden sm:inline">[A] Strike • [S / Spasi] Parry • [D] Dodge • [1/2/3] Item</span>
       </div>
@@ -1370,33 +1458,37 @@ export default function App() {
               </button>
             </div>
 
-            {/* Toggle Tingkat Kesulitan: Normal vs Master Silat */}
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2.5">
-              <div>
-                <p className="text-xs font-bold text-white">
-                  Tingkat Kesulitan:{' '}
-                  <span className={gameState.difficulty === 'master' ? 'text-rose-400' : 'text-emerald-300'}>
-                    {gameState.difficulty === 'master' ? 'MASTER SILAT (2x Koin)' : 'Normal'}
-                  </span>
-                </p>
-                <p className="text-[10px] text-slate-400">
-                  {gameState.difficulty === 'master'
-                    ? 'Zona Emas lebih sempit, serangan +12% lebih cepat & +20% DMG. Hadiah Koin 2x lipat!'
-                    : 'Pengalaman seimbang untuk cerita & latihan Parry.'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={toggleDifficulty}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-extrabold transition ${
-                  gameState.difficulty === 'master'
-                    ? 'border-rose-400 bg-rose-500/25 text-rose-200 hover:bg-rose-500/35'
-                    : 'border-slate-600 bg-slate-800 text-slate-200 hover:border-amber-400/60 hover:text-amber-200'
-                }`}
-              >
-                {gameState.difficulty === 'master' ? 'Kembali ke Normal' : 'Aktifkan Master Silat'}
-              </button>
-            </div>
+            {/* Pilihan 4 Tingkat Kesulitan */}
+            {(() => {
+              const activeDiff = DIFFICULTY_LEVELS[gameState.difficulty] || DIFFICULTY_LEVELS.normal;
+              return (
+                <div className="mb-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-white">Tingkat Kesulitan Duel</p>
+                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold ${activeDiff.badgeClass}`}>
+                      {activeDiff.shortTag}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                    {Object.values(DIFFICULTY_LEVELS).map((lvl) => (
+                      <button
+                        key={lvl.id}
+                        type="button"
+                        onClick={() => handleChangeDifficulty(lvl.id)}
+                        className={`rounded-lg border py-1.5 text-[11px] font-bold transition ${
+                          gameState.difficulty === lvl.id
+                            ? lvl.badgeClass
+                            : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {lvl.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-slate-400">{activeDiff.desc}</p>
+                </div>
+              );
+            })()}
 
             {/* Tab Switcher */}
             <div className="mb-4 grid grid-cols-2 gap-2">

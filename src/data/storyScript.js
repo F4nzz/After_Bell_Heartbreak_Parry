@@ -509,20 +509,20 @@ export const STORY_NODES = {
     text: '(Agak gelagapan saat Brian menaikkan alis) "Ya—ya itu kan tugas Mading buat tahu kondisi sekolah biar nggak ada korban lagi! Eh, boleh minta nomor WA kamu nggak? Buat jaga-jaga kalau ada info penting soal sekolah."',
     choices: [
       {
-        label: '"Boleh, ini nomor gue. Makasih ya infonya, Nad." (+6 Affinity & Tukar WA)',
+        label: '"Boleh, ini nomor gue. Makasih ya infonya, Nad."',
         affinityDelta: { nadia: 6 },
         unlockContact: 'nadia',
         combatBuff: { bonusHp: 8 },
         next: 'd1_lib_reply_warm',
       },
       {
-        label: '"Nih nomor gue. Lo sering mantau gerbang belakang ya?" (+2 Affinity & Tukar WA)',
+        label: '"Nih nomor gue. Lo sering mantau gerbang belakang ya?"',
         affinityDelta: { nadia: 2 },
         unlockContact: 'nadia',
         next: 'd1_lib_reply_warm',
       },
       {
-        label: '"Nggak perlu, gue nggak minat ikut urusan sekolah." (-5 Affinity)',
+        label: '"Nggak perlu, gue nggak minat ikut urusan sekolah."',
         affinityDelta: { nadia: -5 },
         next: 'd1_lib_reply_cold',
       },
@@ -573,20 +573,20 @@ export const STORY_NODES = {
     text: '(Setelah Brian refleks menangkap gelas es teh yang hampir jatuh dengan kuda-kuda rendah super rapi) "BUSET! Refleks lo gila banget, bro! Gue Salsa, Kapten Silat di sini. Lo anak silat ya? Tukeran nomor yuk, pintu ekskul silat selalu kebuka buat lo!"',
     choices: [
       {
-        label: '"Cuma refleks biasa kok. Boleh, ini nomor gue, Sal." (+6 Affinity & Tukar WA)',
+        label: '"Cuma refleks biasa kok. Boleh, ini nomor gue, Sal."',
         affinityDelta: { salsa: 6 },
         unlockContact: 'salsa',
         combatBuff: { bonusHp: 10 },
         next: 'd1_canteen_reply_warm',
       },
       {
-        label: '"Nih nomor gue, tapi gue belum kepikiran ikut ekskul." (+2 Affinity & Tukar WA)',
+        label: '"Nih nomor gue, tapi gue belum kepikiran ikut ekskul."',
         affinityDelta: { salsa: 2 },
         unlockContact: 'salsa',
         next: 'd1_canteen_reply_warm',
       },
       {
-        label: '"Berisik amat. Gue cuma mau minum es teh tenang-tenang." (-5 Affinity)',
+        label: '"Berisik amat. Gue cuma mau minum es teh tenang-tenang."',
         affinityDelta: { salsa: -5 },
         next: 'd1_canteen_reply_cold',
       },
@@ -725,20 +725,20 @@ export const STORY_NODES = {
     text: '(Menunjuk kliping koran lama & foto piala silat) "Dua tahun lalu, ekskul silat Nusantara Jaya itu juara bertahan distrik ini. Setelah senior lulus, Geng Taruna Hitam dari SMK Taruna Karya ambil alih jalanan. Sekarang mereka ngincer Festival Minggu nanti biar nama sekolah kita tenggelam."',
     choices: [
       {
-        label: '"Kalau lo mau cari bukti buat laporan sekolah, jangan sendirian, Nad. Ntar lo yang dicegat." (+7 Affinity)',
+        label: '"Kalau lo mau cari bukti buat laporan sekolah, jangan sendirian, Nad. Ntar lo yang dicegat."',
         affinityDelta: { nadia: 7 },
         unlockContact: 'nadia',
         combatBuff: { bonusHp: 10 },
         next: 'd2_nadia_warm',
       },
       {
-        label: '"Kurang kerjaan banget tuh geng. Ya udah, kabari aja kalau ada info." (+2 Affinity)',
+        label: '"Kurang kerjaan banget tuh geng. Ya udah, kabari aja kalau ada info."',
         affinityDelta: { nadia: 2 },
         unlockContact: 'nadia',
         next: 'd2_nadia_warm',
       },
       {
-        label: '"Itu kan masalah lama sekolah kalian, bukan urusan gue." (-5 Affinity)',
+        label: '"Itu kan masalah lama sekolah kalian, bukan urusan gue."',
         affinityDelta: { nadia: -5 },
         next: 'd2_nadia_cold',
       },
@@ -789,20 +789,20 @@ export const STORY_NODES = {
     text: '(Menyodorkan es teh sambil menatap serius) "Anak-anak baru jadi takut daftar silat gara-gara jalur belakang diteror terus. Lo mau bantu gue balikin semangat mereka nggak, Ian? Minimal bantu jaga gerbang lah biar mereka aman latihan."',
     choices: [
       {
-        label: '"Gue nggak janji jadi pahlawan, tapi kalau cuma ngusir mereka dari gerbang, gampang lah." (+7 Affinity)',
+        label: '"Gue nggak janji jadi pahlawan, tapi kalau cuma ngusir mereka dari gerbang, gampang lah."',
         affinityDelta: { salsa: 7 },
         unlockContact: 'salsa',
         combatBuff: { bonusHp: 12 },
         next: 'd2_salsa_warm',
       },
       {
-        label: '"Liat situasi nanti sore deh, kalau mereka nyari ribut baru gue ladenin." (+2 Affinity)',
+        label: '"Liat situasi nanti sore deh, kalau mereka nyari ribut baru gue ladenin."',
         affinityDelta: { salsa: 2 },
         unlockContact: 'salsa',
         next: 'd2_salsa_warm',
       },
       {
-        label: '"Ogah ah, itu tanggung jawab lo sebagai kapten silat." (-5 Affinity)',
+        label: '"Ogah ah, itu tanggung jawab lo sebagai kapten silat."',
         affinityDelta: { salsa: -5 },
         next: 'd2_salsa_cold',
       },
@@ -911,17 +911,17 @@ export const STORY_NODES = {
     text: '(Duduk lemas di balik tumpukan map dengan wajah pucat) "Jadwal pengiriman sound system festival bocor, Ian... Padahal cuma panitia inti yang tahu. Aku ngerasa gagal banget jaga info sekolah."',
     choices: [
       {
-        label: '"Santai aja, Nad. Bukan salah lo kalau ada yang main belakang. Kita cari tahu bareng-bareng." (+7 Affinity)',
+        label: '"Santai aja, Nad. Bukan salah lo kalau ada yang main belakang. Kita cari tahu bareng-bareng."',
         affinityDelta: { nadia: 7 },
         next: 'd3_nadia_warm',
       },
       {
-        label: '"Segera ubah aja jadwalnya sebelum mereka gerak." (+2 Affinity)',
+        label: '"Segera ubah aja jadwalnya sebelum mereka gerak."',
         affinityDelta: { nadia: 2 },
         next: 'd3_nadia_warm',
       },
       {
-        label: '"Makanya jangan sok pegang semua kerjaan sendiri kalau ujungnya bocor." (-6 Affinity)',
+        label: '"Makanya jangan sok pegang semua kerjaan sendiri kalau ujungnya bocor."',
         affinityDelta: { nadia: -6 },
         next: 'd3_nadia_cold',
       },
@@ -972,18 +972,18 @@ export const STORY_NODES = {
     text: '(Duduk di bangku pojok mengompres pergelangan kakinya pakai es batu) "Sial banget, Ian! Ada yang naruh pecahan kaca di matras latihan! Kaki gue jadi terkilir. Sore ini gue nggak bisa bantu jaga gerbang..."',
     choices: [
       {
-        label: '"Main kotor banget mereka. Udah, lo duduk manis aja hari ini. Biar gue yang beresin di gerbang." (+7 Affinity)',
+        label: '"Main kotor banget mereka. Udah, lo duduk manis aja hari ini. Biar gue yang beresin di gerbang."',
         affinityDelta: { salsa: 7 },
         combatBuff: { bonusHp: 12 },
         next: 'd3_salsa_warm',
       },
       {
-        label: '"Fokus kompres dulu deh, sore ini gue bisa handle sendiri." (+2 Affinity)',
+        label: '"Fokus kompres dulu deh, sore ini gue bisa handle sendiri."',
         affinityDelta: { salsa: 2 },
         next: 'd3_salsa_warm',
       },
       {
-        label: '"Baru gitu doang udah cedera, gimana mau ngelawan Taruna Hitam?" (-6 Affinity)',
+        label: '"Baru gitu doang udah cedera, gimana mau ngelawan Taruna Hitam?"',
         affinityDelta: { salsa: -6 },
         next: 'd3_salsa_cold',
       },
@@ -1110,19 +1110,19 @@ export const STORY_NODES = {
     text: '(Memegang kameranya yang masih sedikit gemetar setelah kerumunan bubar) "Aku dapet foto wajah Raka dengan jelas. Tapi Ian... tatapan dia tadi serius banget. Kamu yakin mau ngeladenin dia hari Minggu?"',
     choices: [
       {
-        label: '"Dia udah nantangin di depan muka gue, Nad. Lo pegang buktinya, urusan dia biar gue yang beresin." (+7 Affinity)',
+        label: '"Dia udah nantangin di depan muka gue, Nad. Lo pegang buktinya, urusan dia biar gue yang beresin."',
         affinityDelta: { nadia: 7 },
         combatBuff: { bonusSupport: 15 },
         next: 'd4_nadia_warm',
       },
       {
-        label: '"Tenang aja, nggak usah panik. Gue udah siap." (+2 Affinity)',
+        label: '"Tenang aja, nggak usah panik. Gue udah siap."',
         affinityDelta: { nadia: 2 },
         combatBuff: { bonusSupport: 10 },
         next: 'd4_nadia_warm',
       },
       {
-        label: '"Kalau lo takut, nggak usah ikut-ikutan motret lagi deh." (-5 Affinity)',
+        label: '"Kalau lo takut, nggak usah ikut-ikutan motret lagi deh."',
         affinityDelta: { nadia: -5 },
         next: 'd4_nadia_cold',
       },
@@ -1173,18 +1173,18 @@ export const STORY_NODES = {
     text: '(Menghentakkan kaki yang sudah pulih total dengan semangat) "Sombong banget si Raka! Dia pikir cuma gengnya yang punya taring?! Kaki gue udah sembuh total—mulai besok, kita sikat mereka bareng-bareng!"',
     choices: [
       {
-        label: '"Ayo, mulai besok kita tunjukin silat Nusantara Jaya nggak bisa diremehkan!" (+7 Affinity)',
+        label: '"Ayo, mulai besok kita tunjukin silat Nusantara Jaya nggak bisa diremehkan!"',
         affinityDelta: { salsa: 7 },
         combatBuff: { bonusHp: 12 },
         next: 'd4_salsa_warm',
       },
       {
-        label: '"Bagus deh udah sembuh, tapi jangan terlalu ceroboh ya." (+2 Affinity)',
+        label: '"Bagus deh udah sembuh, tapi jangan terlalu ceroboh ya."',
         affinityDelta: { salsa: 2 },
         next: 'd4_salsa_warm',
       },
       {
-        label: '"Mulut doang gede, kemarin aja masih pincang." (-5 Affinity)',
+        label: '"Mulut doang gede, kemarin aja masih pincang."',
         affinityDelta: { salsa: -5 },
         next: 'd4_salsa_cold',
       },
@@ -1293,18 +1293,18 @@ export const STORY_NODES = {
     text: '(Menyodorkan tablet berisi rekaman duel kemarin) "Lawanmu sore ini bertubuh besar. Tangkisan biasa nggak bakal mempan buat serangan berat mereka. Kamu harus menghindar (Dodge), baru balas!"',
     choices: [
       {
-        label: '"Analisis lo selalu bikin kerjaan gue jauh lebih gampang, Nad. Makasih ya." (+7 Affinity)',
+        label: '"Analisis lo selalu bikin kerjaan gue jauh lebih gampang, Nad. Makasih ya."',
         affinityDelta: { nadia: 7 },
         combatBuff: { bonusSupport: 15 },
         next: 'd5_nadia_warm',
       },
       {
-        label: '"Oke, bakal gue ingat buat hindarin pukulan beratnya." (+2 Affinity)',
+        label: '"Oke, bakal gue ingat buat hindarin pukulan beratnya."',
         affinityDelta: { nadia: 2 },
         next: 'd5_nadia_warm',
       },
       {
-        label: '"Teori di tablet nggak sama kayak pas berantem beneran, Nad." (-5 Affinity)',
+        label: '"Teori di tablet nggak sama kayak pas berantem beneran, Nad."',
         affinityDelta: { nadia: -5 },
         next: 'd5_nadia_cold',
       },
@@ -1355,18 +1355,18 @@ export const STORY_NODES = {
     text: '(Mempraktikkan langkah geser cepat di sudut kantin) "Jangan adu tenaga sama si Algojo, Ian! Pakai langkah geser silat buat menghindar, terus hantam balik pas dia oleng! Sore ini gue ikut standby di gerbang!"',
     choices: [
       {
-        label: '"Siap, Bu Kapten! Enak nih ada lo yang ikut jaga belakang sore ini." (+7 Affinity)',
+        label: '"Siap, Bu Kapten! Enak nih ada lo yang ikut jaga belakang sore ini."',
         affinityDelta: { salsa: 7 },
         combatBuff: { bonusHp: 15 },
         next: 'd5_salsa_warm',
       },
       {
-        label: '"Sip, langkah geser itu emang paling pas buat lawan berbadan besar." (+2 Affinity)',
+        label: '"Sip, langkah geser itu emang paling pas buat lawan berbadan besar."',
         affinityDelta: { salsa: 2 },
         next: 'd5_salsa_warm',
       },
       {
-        label: '"Nggak usah sok ngajarin, gue udah tahu cara ngehindar." (-5 Affinity)',
+        label: '"Nggak usah sok ngajarin, gue udah tahu cara ngehindar."',
         affinityDelta: { salsa: -5 },
         next: 'd5_salsa_cold',
       },
@@ -1472,18 +1472,18 @@ export const STORY_NODES = {
     text: '(Menyodorkan sebelah earphone di ruang Mading yang tenang disinari cahaya sore) "Setelah semua ini beres besok... kamu nggak bakal pindah sekolah lagi kan?"',
     choices: [
       {
-        label: '"Nggak bakal lah, capek pindahan mulu. Lagian di sini udah lumayan betah." (+8 Affinity)',
+        label: '"Nggak bakal lah, capek pindahan mulu. Lagian di sini udah lumayan betah."',
         affinityDelta: { nadia: 8 },
         combatBuff: { bonusSupport: 20 },
         next: 'd6_nadia_warm',
       },
       {
-        label: '"Selama nggak ada masalah aneh lagi, gue bakal tetap di sini." (+3 Affinity)',
+        label: '"Selama nggak ada masalah aneh lagi, gue bakal tetap di sini."',
         affinityDelta: { nadia: 3 },
         next: 'd6_nadia_warm',
       },
       {
-        label: '"Nggak ada yang tahu, mungkin aja nanti pindah lagi." (-5 Affinity)',
+        label: '"Nggak ada yang tahu, mungkin aja nanti pindah lagi."',
         affinityDelta: { nadia: -5 },
         next: 'd6_nadia_cold',
       },
@@ -1525,18 +1525,18 @@ export const STORY_NODES = {
     text: '(Bersandar di pagar besi atap sambil menatap lapangan di bawah angin senja) "Besok pertarungan terbesar kita, Ian. Kalau kita menang, lo mau resmi jadi wakil kapten gue di ekskul silat?"',
     choices: [
       {
-        label: '"Boleh aja, asal nggak banyak aturan ribet. Gue bakal tetap di belakang lo kok, Sal." (+8 Affinity)',
+        label: '"Boleh aja, asal nggak banyak aturan ribet. Gue bakal tetap di belakang lo kok, Sal."',
         affinityDelta: { salsa: 8 },
         combatBuff: { bonusHp: 20 },
         next: 'd6_salsa_warm',
       },
       {
-        label: '"Gue pikirin dulu habis festival besok beres ya." (+3 Affinity)',
+        label: '"Gue pikirin dulu habis festival besok beres ya."',
         affinityDelta: { salsa: 3 },
         next: 'd6_salsa_warm',
       },
       {
-        label: '"Nggak minat jadi pengurus ekskul, cari yang lain aja." (-5 Affinity)',
+        label: '"Nggak minat jadi pengurus ekskul, cari yang lain aja."',
         affinityDelta: { salsa: -5 },
         next: 'd6_salsa_cold',
       },
@@ -1654,13 +1654,13 @@ export const STORY_NODES = {
     text: '(Menepuk bahu Brian mantap) "Gue udah pemanasan penuh. Kalau Raka macem-macem di gerbang belakang, panggil gue kapan aja! Siap beresin ini bareng?"',
     choices: [
       {
-        label: '"Pasti. Makasih udah berdiri bareng gue minggu ini, Nad, Sal." (+4 Affinity Keduanya)',
+        label: '"Pasti. Makasih udah berdiri bareng gue minggu ini, Nad, Sal."',
         affinityDelta: { nadia: 4, salsa: 4 },
         combatBuff: { bonusHp: 15, bonusSupport: 15 },
         next: 'd7_festival_2',
       },
       {
-        label: '"Kalian jaga acara di depan aja, sisanya biar gue yang tutup." (+10 Max HP, +10% Support)',
+        label: '"Kalian jaga acara di depan aja, sisanya biar gue yang tutup."',
         affinityDelta: {},
         combatBuff: { bonusHp: 10, bonusSupport: 10 },
         next: 'd7_festival_2',

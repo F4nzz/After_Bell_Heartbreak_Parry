@@ -1,91 +1,160 @@
-# After Bell: Heartbreak Parry — Chapter 1: Gerbang Senja
+<div align="center">
 
-> **Romansa masa SMA penuh teka-teki di siang hari, pertarungan Pencak Silat berbasis refleks *Parry* setelah bel pulang berbunyi.**
+# After Bell: Heartbreak Parry
+### *Chapter 1: Gerbang Senja*
 
-**After Bell: Heartbreak Parry** adalah game **2D School Action-Romance** (perpaduan *Visual Novel / Dating Sim* dan *2D Timing & Parry Combat*) berlatar SMA Negeri di Indonesia. Game ini dibangun sebagai **Progressive Web App (PWA)** sehingga ringan dijalankan di browser HP maupun desktop dan dapat dimainkan secara *offline*.
+**2D School Action-Romance Web Game & PWA** — memadukan narasi *Visual Novel / Dating Sim* 7 hari di SMA Nusantara Jaya dengan pertarungan *60 FPS HTML5 Canvas Timing, Parry, Posture Break & 2D Anime Sprite Combat*.
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Play_Now-e11d48?style=for-the-badge&logo=cloudflare&logoColor=white)](https://after-bell-heartbreak-parry.bitter-deal.workers.dev)
+[![React](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge&logo=react&logoColor=000)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-7-646cff?style=for-the-badge&logo=vite&logoColor=fff)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=for-the-badge&logo=tailwindcss&logoColor=fff)](https://tailwindcss.com/)
+[![PWA Ready](https://img.shields.io/badge/PWA-Offline_Ready-10b981?style=for-the-badge&logo=pwa&logoColor=fff)](#-instalasi--menjalankan-lokal)
+
+**[Mainkan Langsung di Browser (Desktop & Mobile Landscape)](https://after-bell-heartbreak-parry.bitter-deal.workers.dev)**
+
+</div>
 
 ---
 
-## Sinopsis Cerita
+## Sinopsis
 
-Kamu berperan sebagai **Brian**, siswa pindahan baru di kelas 11-A **SMA Nusantara Jaya**. Dari luar, Brian tampak tenang di jam pelajaran. Namun di balik itu, ia memiliki kemampuan bela diri **Pencak Silat** yang tajam.
+> *"Di balik seragam putih abu-abu, satu-satunya cara melindungi orang yang kau sayangi adalah dengan tidak pernah berkedip saat bel pulang berbunyi."*
 
-Ketika geng sekolah rival mulai meneror dan memalak siswa di gerbang belakang setiap kali bel pulang berbunyi, Brian terseret ke dalam pusaran konflik selama **7 hari (Senin hingga Festival Sekolah di hari Minggu)**. Di tengah ketegangan menghadapi anak buah hingga ketua geng rival, **Raka**, Brian harus menjaga sekolahnya sekaligus membangun kedekatan (*Affinity*) dengan dua siswi berpengaruh di sekolah: **Nadia** dan **Salsa**.
+**Brian** adalah siswa kelas 11-A di **SMA Nusantara Jaya** yang dikenal tenang, pendiam, dan tidak suka mencari masalah. Namun segalanya berubah sejak geng **Taruna Hitam** dari SMK Taruna Karya — dipimpin oleh petarung karismatik sekaligus dingin **Raka Mahendra** — mulai mengintimidasi adik kelas di sekitar gerbang sekolah dan menyeret SMA Nusantara Jaya ke dalam konflik tujuh hari berturut-turut.
+
+Di tengah ketegangan selepas bel pulang, Brian dipertemukan kembali dengan **Nadia** (wartawati mading sekolah yang tajam membaca celah lawan di balik lensa kameranya) dan **Salsa** (kapten tim pencak silat sekolah yang keras kepala namun setia kawan). Pilihan sikap Brian setiap hari — dari percakapan di kelas, koridor, perpustakaan, hingga obrolan malam lewat ponsel — akan membentuk ikatan mereka dan menentukan akhir dari **Gerbang Senja**.
 
 ---
 
-## Karakter Utama
+## Pemeran Utama
 
-| Karakter | Peran | Kepribadian & Peran di Pertarungan |
+| Karakter | Peran | Ciri Khas |
 | :--- | :--- | :--- |
-| **Brian** | Protagonis (Siswa Pindahan 11-A) | Tenang, protektif, dan mengandalkan refleks *Parry* serta *Counter Strike* Pencak Silat. |
-| **Nadia** | Ketua Tim Mading & Jurnalis Kampus | Cerdas, perfeksionis, sedikit *tsundere*, dan peduli. Membantu lewat **analisis taktik** (+*Support Charge* awal) dan **memperlambat indikator serangan lawan** saat duel. |
-| **Salsa** | Kapten Ekskul Pencak Silat | Tomboy, blak-blakan, ceria, dan selalu membela yang lemah. Membantu lewat **latihan stamina** (+*Max HP* duel) serta **Tag-Team Strike & pemulihan HP** saat duel. |
-| **Raka** | Antagonis (Ketua Geng Sekolah Rival) | Karismatik dan keras kepala. Mengintai sejak pertengahan minggu dan menjadi lawan puncak di Festival Sekolah Hari ke-7. |
+| **Brian** | Protagonis (Kelas 11-A) | Tenang, refleks defensif tajam, ahli *Perfect Parry* dan serangan balik terukur. |
+| **Nadia** | Jurnalis Mading & Fotografer | Cermat, suportif, memicu *Viewfinder Slow-Mo* untuk membaca celah serangan musuh. |
+| **Salsa** | Kapten Pencak Silat SMA Nusantara Jaya | Tegas, berapi-api, mampu mematahkan pertahanan musuh lewat serangan *Partner Assist*. |
+| **Raka Mahendra** | Pemimpin *Taruna Hitam* (SMK Taruna Karya) | Rival utama sekaligus *Final Boss* Hari ke-7 dengan pola *Feint*, *Combo*, dan *Heavy Unblockable*. |
+| **Karakter Pendukung** | Wali Kelas 11-A, Ibu Brian, Adik Kelas 10, & Petarung *Taruna Hitam* | Memperkaya dinamika kehidupan sekolah dan eskalasi konflik sepanjang 7 hari. |
 
 ---
 
-## Siklus Permainan (7 Hari)
+## Fitur Utama
 
-Setiap hari dari **Senin hingga Minggu** terbagi menjadi 3 fase utama:
+### 1. Visual Novel & Dating Sim Linear 7 Hari
+- **Alur 7 Hari Penuh (74 Node Cerita)** — mengikuti perjalanan Brian dari Hari 1 hingga klimaks duel Hari 7, lengkap dengan *flashback*, konflik gerbang sekolah, dan *Night Chat* interaktif via ponsel (Hari 1–6).
+- **Pilihan Dialog Natural (`+` / `-` Affinity)** — tanpa bocoran angka stat pada tombol pilihan, sehingga pemain bebas menentukan sikap Brian secara organik dengan reaksi hangat atau dingin yang berbeda.
+- **Kenyamanan Membaca** — dukungan tombol `Space` / `Enter`, *Dialog Log (History)* untuk meninjau percakapan sebelumnya, serta pengaturan kecepatan teks (*Lambat*, *Normal*, *Cepat*, *Instan*).
 
-1. **Fase 1 — Jam Istirahat (Mode Visual Novel)**
-   * Kamu memilih menemui **Nadia** di Perpustakaan, **Salsa** di Kantin, atau menyendiri.
-   * Pilihan dialog menentukan poin **Affinity (0–100)** serta memberikan **bonus taktik harian** (*Max HP* atau *Support Charge*) untuk pertarungan sore harinya.
-2. **Fase 2 — Bel Pulang / *After Bell* (Mode Aksi 2D)**
-   * Pertarungan siluet bela diri 60 FPS di gerbang senja melawan tipe musuh yang berbeda tiap hari:
-     * **Brawler** (Hari 1–2): Petarung jarak dekat seimbang.
-     * **Striker** (Hari 3–4): *Footwork* lincah dengan serangan cepat dan *feint*.
-     * **Bruiser** (Hari 5–6): Postur besar dengan dominasi serangan berat (*Unblockable*).
-     * **Boss — Raka** (Hari 7): Menggabungkan kecepatan, tipuan ritme (*feint*), dan mode *Enrage*.
-3. **Fase 3 — Malam Hari (*Phone Chat* & *Auto-Save*)**
-   * Obrolan pesan singkat 2 putaran bersama Nadia atau Salsa sebelum tidur untuk menambah *Affinity*.
-   * Progres hari, skor *Affinity*, dan koleksi *Ending* otomatis tersimpan di penyimpanan lokal browser (`localStorage`).
+### 2. Sistem Pertarungan 2D Anime Sprite (60 FPS)
+- **Block vs Gold Perfect Parry & Dodge** — menahan serangan (*Block*) mengurangi kerusakan, sedangkan *timing* presisi memicu **Gold Perfect Parry** (hit-stop, kilatan emas, pemulihan stamina, dan *damage* besar ke *Posture* musuh) atau **Perfect Dodge** untuk serangan tak terblokir.
+- **Posture Break, Jurus Pamungkas & Cinematic KO** — hancurkan *Posture* musuh hingga *Stunned* untuk melancarkan **Jurus Pamungkas** dan akhiri pertarungan dengan animasi **Cinematic KO**.
+- **Telegraph Visual & Audio Jelas** — setiap pola musuh memiliki isyarat unik:
+  - **Feint (Tipuan):** aura ungu elektrik, *ghost flicker*, tanda `⚡ TAHAN! ?!`, dan SFX *glitch*.
+  - **Unblockable Heavy:** kilatan bintang merah 4 sudut, cincin bahaya, tanda `⚠ DODGE!`, dan SFX *danger glint*.
+  - **Multi-Hit Combo:** indikator *pip* kombo beruntun (`COMBO x2 / x3`).
+- **Partner Support Sesuai Alur Cerita** — Hari 1–3 bertarung **Solo** (hadiah latihan otomatis dikonversi menjadi `+Max HP` & `+Koin`), Hari 4 didukung **Nadia** (*Viewfinder Slow-Mo*), dan Hari 5–7 didukung penuh oleh **Nadia & Salsa**.
 
----
+### 3. 4 Tingkat Kesulitan (*Difficulty Tiers*)
+Pemain dapat mengubah tingkat kesulitan kapan saja melalui **Pengaturan (Settings Apps)**:
 
-## Kontrol Pertarungan (*2D Timing & Parry Combat*)
+| Tingkat | Keterangan Gameplay | Bonus Koin |
+| :--- | :--- | :---: |
+| **Santai (Story)** | Jendela *Parry* sangat lebar, musuh lebih pelan & kerusakan kecil. Cocok untuk fokus menikmati cerita. | `1x` |
+| **Normal** | Keseimbangan standar antara refleks *timing* dan alur cerita. | `1x` |
+| **Keras (Hard)** | Musuh lebih agresif, jendela *Parry* lebih sempit, kerusakan lebih tinggi. | `1.5x` |
+| **Master Silat** | Kecepatan & kerusakan maksimal dengan jendela *Parry* super ketat untuk pemain veteran. | `2x` |
 
-Dapat dimainkan dengan **tombol sentuh di layar HP** maupun **keyboard**:
+### 4. Mode Tantangan, Kantin & Progresi
+- **Arena Tantangan & Rekor Rank S:** Mode **Latihan**, **Boss Rush (5 Ronde beruntun)**, **Endless Survival**, pelacak **Rekor All Rank S**, dan **New Game+**.
+- **Kantin & Dojo:** Belanja *upgrade* atribut tempur, item *Focus Mode* (**Kapur Silat**), serta hadiah *Affinity* untuk Nadia/Salsa (dibatasi 1x/hari selama Story Mode agar seimbang).
+- **Persiapan Harian:** Aktivitas latihan *timing* sebelum duel utama untuk memperoleh bonus *stat* dan koin.
+- **Galeri 5 Ending:** Koleksi ilustrasi akhir cerita, termasuk kartu spesial **True Ending Canon (*Shiny Gold Foil*)**.
 
-* **Strike (`A` / Panah Kiri):** Melancarkan pukulan dan tendangan silat. Musuh memiliki *guard* saat tidak *stun*—lakukan *Parry* atau *Dodge* terlebih dahulu untuk membuka celah **Counter Critical**.
-* **Parry (`S` / Panah Bawah / Spasi):** Menangkis serangan biasa tepat saat jarum indikator masuk ke **zona hijau**. Menghasilkan *Perfect Parry* dan membuat musuh *stun*.
-* **Dodge (`D` / Panah Kanan):** Menghindari serangan berat musuh yang ditandai **zona merah** (tidak dapat di-*Parry*).
-* **Support (`W` / Panah Atas):** Aktif saat bar *Affinity Support* mencapai 100%, memanggil Nadia atau Salsa ke arena.
-
----
-
-## Daftar Ending (*Ending Gallery*)
-
-Pilihan dialog selama 7 hari dan hasil duel penentu di Hari ke-7 menentukan 5 akhir cerita:
-
-1. **Best Sparring Partner (Sahabat Seperjuangan)** *(True Ending Chapter 1 • Canon)* — Affinity tertinggi $50–79$ dan menang duel final; jalur resmi menuju Chapter 2.
-2. **Headline Hati di Ruang Mading** *(Romance Route • Nadia)* — Affinity Nadia $\ge 80$ dan menang duel final.
-3. **Pasangan Tak Terkalahkan** *(Romance Route • Salsa)* — Affinity Salsa $\ge 80$ dan menang duel final.
-4. **Lone Wolf of Nusantara Jaya** *(Neutral Ending)* — Menang duel final dengan Affinity $< 50$.
-5. **Detention After Bell** *(Bad Ending)* — Kalah pada duel penentu di Hari ke-7.
+### 5. Settings Apps & Optimasi Mobile Landscape (PWA)
+- **Settings Apps Modal** (tersedia di Menu Utama, HUD Visual Novel, dan Pause Pertarungan): *Master Mute*, slider volume **BGM** & **SFX** (dengan tombol *Test SFX*), kecepatan teks VN, **Mode Layar Penuh (Fullscreen)**, *Reduce Screen Shake*, pemilih tingkat kesulitan, dan **Reset Total Data Save** (konfirmasi 2 tahap).
+- **Mobile Landscape & PWA Offline:** Deteksi orientasi otomatis (*Rotate Phone Overlay* dengan permintaan *Fullscreen* + *Orientation Lock*), tata letak *compact landscape* agar tidak terpotong di layar ponsel pendek, serta *Service Worker* untuk dimainkan secara *offline*.
 
 ---
 
-## Teknologi & Cara Menjalankan
+## Kontrol Pertarungan
 
-* **Frontend:** React, Vite, Tailwind CSS
-* **Game Engine 2D:** HTML5 Canvas API (60 FPS)
-* **Audio:** Web Audio API (`src/utils/soundSynth.js`, tanpa file audio eksternal)
-* **Offline PWA:** `vite-plugin-pwa` + `localStorage`
+| Aksi | Keyboard (PC / Laptop) | Layar Sentuh (Mobile Landscape) |
+| :--- | :---: | :---: |
+| **Parry / Tangkis** | `Space` atau `J` | Tombol **PARRY** (kanan) |
+| **Serang / Jurus Pamungkas** | `A` atau `K` | Tombol **SERANG** (kanan) |
+| **Dodge / Hindar** | `D` atau `L` | Tombol **DODGE** (kiri) |
+| **Partner Support** | `S` atau `U` | Tombol **SUPPORT** (kiri) |
+| **Focus Mode (Kapur Silat)** | `F` | Tombol **FOCUS** |
+| **Jeda / Pengaturan** | `Esc` atau `P` | Ikon **Pause / Gear** (atas) |
 
-### Menjalankan di Lokal
-```powershell
-# Instal dependensi
-npm.cmd install
+---
 
-# Mode development
-npm.cmd run dev
+## Daftar 5 Ending Chapter 1
 
-# Build produksi & PWA
-npm.cmd run build
+1. **True Ending — *Gerbang Senja yang Utuh* (Canon · Shiny Gold Foil):** Menang di duel klimaks Hari 7 dengan ikatan kuat bersama Nadia dan Salsa.
+2. **Nadia Ending — *Lensa di Balik Senja*:** Menang di Hari 7 dengan *Affinity* tertinggi pada Nadia.
+3. **Salsa Ending — *Janji di Lapangan Silat*:** Menang di Hari 7 dengan *Affinity* tertinggi pada Salsa.
+4. **Lone Wolf Ending — *Langkah Sendiri*:** Menang di Hari 7 tanpa mencapai ambang *Affinity* romantis pada kedua partner.
+5. **Bad Ending — *Bel Pulang yang Patah*:** Tumbang pada duel penentuan Hari 7 melawan Raka Mahendra.
 
-# Pratinjau mode produksi / offline PWA
-npm.cmd run preview
+---
+
+## Teknologi yang Digunakan
+
+- **Frontend:** React 19, Vite 7, Tailwind CSS 4, Lucide Icons
+- **Game Engine & Audio:** Custom 60 FPS HTML5 Canvas Engine & Web Audio API Procedural SFX/BGM Synthesizer
+- **Offline & Mobile:** `vite-plugin-pwa` (Workbox precaching, Landscape Web App Manifest)
+- **Deployment & Hosting:** Cloudflare Workers via `@cloudflare/vite-plugin` & Cloudflare CLI (`cf`)
+
+---
+
+## Instalasi & Menjalankan Lokal
+
+Pastikan **Node.js (v20+)** sudah terpasang di perangkat Anda.
+
+```bash
+# 1. Clone repositori
+git clone https://github.com/F4nzz/After_Bell_Heartbreak_Parry.git
+cd After_Bell_Heartbreak_Parry
+
+# 2. Instal dependensi
+npm install
+
+# 3. Jalankan server pengembangan lokal
+npm run dev
 ```
 
+### Build Produksi & Deploy ke Cloudflare Workers
+
+```bash
+# Build produksi (termasuk PWA Service Worker & Cloudflare output)
+npm run build
+
+# Pratinjau hasil build secara lokal
+npm run preview
+
+# Login & deploy ke Cloudflare Workers
+npx cf auth login
+npx cf deploy
+```
+
+> **Catatan Windows PowerShell:** Jika eksekusi skrip dibatasi oleh *Execution Policy*, gunakan `npm.cmd run dev`, `npm.cmd run build`, dan `.\node_modules\.bin\cf.cmd deploy`.
+
+---
+
+## Kredit & Pembuat
+
+Proyek ini dirancang, ditulis, dan dikembangkan oleh:
+
+- **Fahri Akbar Indratama (`F4nzz`)** — *Creator, Story Writer, Game Designer & Lead Developer*
+  - GitHub: [@F4nzz](https://github.com/F4nzz)
+  - Email: [fahriakbarindratama@gmail.com](mailto:fahriakbarindratama@gmail.com)
+
+---
+
+<div align="center">
+
+Dibuat dengan dedikasi untuk **After Bell: Heartbreak Parry — Chapter 1: Gerbang Senja**.
+
+</div>
