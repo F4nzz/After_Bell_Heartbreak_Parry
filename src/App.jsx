@@ -76,31 +76,71 @@ const DAY_TITLES = {
 const CHARACTER_PROFILES = [
   {
     id: 'brian',
-    name: 'Brian',
-    role: 'Protagonis • Siswa Pindahan 11-A',
-    desc: 'Tenang dan malas cari ribut, tapi buku jarinya yang kapalan tak bisa menyembunyikan masa lalunya dengan bela diri. Pindah sekolah agar ibunya tak lagi dipanggil ruang BK.',
+    name: 'Brian Pratama',
+    nickname: 'Brian',
+    defaultExpression: 'smirk',
+    role: 'Protagonis • Siswa Pindahan',
+    school: 'SMA Nusantara Jaya',
+    classGrade: 'Kelas 11-A',
+    age: '17 Tahun',
+    height: '174 cm',
+    fightingStyle: 'Pencak Silat Defensif (Parry & Counter)',
+    hobby: 'Menyendiri di perpustakaan, latihan kuda-kuda ringan',
+    quote: '“Gue nggak nyari ribut. Tapi kalau ada yang malak di depan mata, gue juga nggak bakal minggir.”',
+    bio: 'Siswa pindahan kelas 11-A di SMA Nusantara Jaya yang dikenal tenang, irit bicara, dan tidak suka mencari perhatian. Ia pindah sekolah dengan satu janji sederhana kepada ibunya: hidup damai dan tidak lagi berurusan dengan ruang BK. Namun buku jarinya yang kapalan menyimpan latihan Pencak Silat bertahun-tahun. Saat geng Taruna Hitam meneror gerbang belakang selepas bel pulang, refleks defensif Brian menjadi benteng terakhir bagi teman-teman barunya.',
     badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
+    accentBorder: 'border-sky-400/50',
   },
   {
     id: 'nadia',
-    name: 'Nadia',
-    role: 'Ketua Tim Mading & Jurnalis Kampus',
-    desc: 'Kelihatannya galak, kaku, dan perfeksionis dengan kamera serta tumpukan berkasnya, tapi sebenarnya paling peduli dengan keselamatan dan nama baik SMA Nusantara Jaya.',
+    name: 'Nadia Larasati',
+    nickname: 'Nadia',
+    defaultExpression: 'happy',
+    role: 'Ketua Tim Mading & Jurnalis Sekolah',
+    school: 'SMA Nusantara Jaya',
+    classGrade: 'Kelas 11-A',
+    age: '17 Tahun',
+    height: '162 cm',
+    fightingStyle: 'Support: Shutter Flash (Viewfinder Slow-Mo)',
+    hobby: 'Fotografi dokumenter, menyusun liputan investigasi mading',
+    quote: '“Fakta nggak pernah bohong—dan lewat lensa ini, setiap celah lawan pasti kelihatan.”',
+    bio: 'Teman sekelas Brian sekaligus Ketua Tim Mading SMA Nusantara Jaya. Di permukaan, Nadia tampak tegas, perfeksionis, dan selalu sibuk membawa kamera DSLR serta tumpukan jadwal panitia Festival Sekolah. Di balik sikapnya yang kadang tsundere, ia adalah orang pertama yang menelusuri jejak sabotase Taruna Hitam demi melindungi nama baik sekolah. Pengamatannya yang tajam membantu Brian membaca celah serangan musuh di arena.',
     badgeColor: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40',
+    accentBorder: 'border-indigo-400/50',
   },
   {
     id: 'salsa',
-    name: 'Salsa',
+    name: 'Salsa Kirana Putri',
+    nickname: 'Salsa',
+    defaultExpression: 'happy',
     role: 'Kapten Ekskul Pencak Silat',
-    desc: 'Enerjik, blak-blakan, dan gampang akrab. Di balik gayanya yang santai, ia memikul tekad mengembalikan kejayaan ekskul silat SMA Nusantara Jaya yang meredup.',
+    school: 'SMA Nusantara Jaya',
+    classGrade: 'Kelas 11-B',
+    age: '17 Tahun',
+    height: '165 cm',
+    fightingStyle: 'Support: Twin Jurus (Tag-Team Strike & Pemulihan)',
+    hobby: 'Sparring di lapangan belakang, traktir es teh di kantin',
+    quote: '“Sekolah ini pernah jadi juara distrik. Selama gue masih berdiri, nggak ada yang boleh injak-injak nama Nusantara Jaya!”',
+    bio: 'Kapten Ekskul Pencak Silat SMA Nusantara Jaya yang enerjik, blak-blakan, dan cepat akrab dengan siapa saja. Meski terlihat ceria dan santai di kantin, Salsa memikul beban besar untuk membangkitkan kembali pamor ekskul silat yang meredup setelah generasi senior lulus. Ia langsung mengenali keahlian silat tersembunyi Brian dan menjadi rekan latihan sekaligus partner tempur yang tak pernah mundur selangkah pun.',
     badgeColor: 'bg-orange-500/20 text-orange-300 border-orange-400/40',
+    accentBorder: 'border-orange-400/50',
   },
   {
     id: 'raka',
     name: 'Raka Mahendra',
+    nickname: 'Raka',
+    defaultExpression: 'serious',
     role: 'Antagonis • Ketua Geng Taruna Hitam',
-    desc: 'Pemimpin geng dari SMK Taruna Karya sebelah. Temperamental dan keras kepala; baginya jalanan sekitar sekolah adalah soal harga diri dan dominasi.',
+    school: 'SMK Taruna Karya',
+    classGrade: 'Kelas 12',
+    age: '18 Tahun',
+    height: '181 cm',
+    fightingStyle: 'Brawler-Striker Agresif (Feint & Tendangan Sabit 3-Hit)',
+    hobby: 'Menguji lawan tangguh, menjaga reputasi distrik',
+    quote: '“Festival kalian cuma panggung kosong. Kalau mau diakui di jalanan ini, buktikan pakai kepalan tangan di Gerbang Senja.”',
+    bio: 'Pemimpin karismatik sekaligus dingin dari geng Taruna Hitam asal SMK Taruna Karya. Raka menguasai jalanan distrik setelah pamor SMA Nusantara Jaya meredup dua tahun lalu. Baginya, kebangkitan Festival Sekolah Nusantara Jaya adalah tantangan terbuka terhadap wibawanya. Keras kepala dan berbahaya dalam duel jarak dekat, namun diam-diam menghormati petarung sejati yang berani berdiri tegak menghadapi tekanannya.',
     badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
+    accentBorder: 'border-rose-400/50',
   },
 ];
 
@@ -116,6 +156,7 @@ export default function App() {
   const [pendingNodeId, setPendingNodeId] = useState(() => loadGame()?.pendingNodeId || null);
   const [currentEnding, setCurrentEnding] = useState(null);
   const [showProfiles, setShowProfiles] = useState(false);
+  const [selectedProfileId, setSelectedProfileId] = useState('brian');
   const [showEndings, setShowEndings] = useState(false);
   const [showShopModal, setShowShopModal] = useState(false);
   const [showPrepModal, setShowPrepModal] = useState(false);
@@ -1368,50 +1409,126 @@ export default function App() {
         <span className="hidden sm:inline">[A] Strike • [S / Spasi] Parry • [D] Dodge • [1/2/3] Item</span>
       </div>
 
-      {/* Modal Profil Karakter */}
-      {showProfiles && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-          <div className="relative max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#CBD5E1]/40 bg-slate-900 p-5 sm:p-6 shadow-2xl">
-            <div className="mb-5 flex items-center justify-between border-b border-slate-800 pb-3">
-              <div>
-                <h2 className="text-lg font-bold text-white">Profil Karakter</h2>
-                <p className="text-xs text-slate-400">SMA Nusantara Jaya &amp; Rival</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowProfiles(false)}
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {CHARACTER_PROFILES.map((char) => (
-                <div
-                  key={char.id}
-                  className="flex flex-col items-center rounded-xl border border-slate-700/80 bg-slate-950/70 p-4 text-center"
-                >
-                  <CharacterPortrait
-                    characterId={char.id}
-                    expression="happy"
-                    className="w-32 sm:w-36"
-                  />
-                  <h3 className="mt-3 text-base font-bold text-white">{char.name}</h3>
-                  <span
-                    className={`mt-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${char.badgeColor}`}
-                  >
-                    {char.role}
-                  </span>
-                  <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
-                    {char.desc}
+      {/* Modal Profil & Biografi Karakter */}
+      {showProfiles && (() => {
+        const activeChar =
+          CHARACTER_PROFILES.find((c) => c.id === selectedProfileId) || CHARACTER_PROFILES[0];
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3 sm:p-4 backdrop-blur-sm">
+            <div className="relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#CBD5E1]/40 bg-slate-900 shadow-2xl">
+              {/* Header */}
+              <div className="flex shrink-0 items-center justify-between border-b border-slate-800 px-4 py-3 sm:px-6 sm:py-4">
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-white">
+                    Profil &amp; Biografi Karakter
+                  </h2>
+                  <p className="text-[11px] sm:text-xs text-slate-400">
+                    SMA Nusantara Jaya &amp; SMK Taruna Karya — Chapter 1: Gerbang Senja
                   </p>
                 </div>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setShowProfiles(false)}
+                  className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              {/* Tab Pemilih Karakter */}
+              <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-slate-800/80 bg-slate-950/60 px-4 py-2.5 sm:px-6">
+                {CHARACTER_PROFILES.map((char) => {
+                  const isActive = char.id === activeChar.id;
+                  return (
+                    <button
+                      key={char.id}
+                      type="button"
+                      onClick={() => setSelectedProfileId(char.id)}
+                      className={`shrink-0 rounded-xl border px-3 py-1.5 text-left transition ${
+                        isActive
+                          ? `${char.badgeColor} shadow-md`
+                          : 'border-slate-700/70 bg-slate-900/70 text-slate-300 hover:border-slate-500 hover:text-white'
+                      }`}
+                    >
+                      <div className="text-xs sm:text-sm font-bold leading-tight">{char.name}</div>
+                      <div className="text-[10px] opacity-80">{char.classGrade} • {char.school}</div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Konten Detail Biografi */}
+              <div className="overflow-y-auto p-4 sm:p-6">
+                <div className="grid gap-5 sm:grid-cols-[200px_1fr] md:grid-cols-[230px_1fr] items-start">
+                  {/* Kolom Kiri: Portrait & Kutipan */}
+                  <div className={`flex flex-col items-center rounded-xl border ${activeChar.accentBorder} bg-slate-950/70 p-4 text-center`}>
+                    <CharacterPortrait
+                      characterId={activeChar.id}
+                      expression={activeChar.defaultExpression || 'happy'}
+                      className="w-32 sm:w-40"
+                    />
+                    <h3 className="mt-3 text-base sm:text-lg font-extrabold text-white">
+                      {activeChar.name}
+                    </h3>
+                    <span className="text-[11px] text-slate-400">
+                      Panggilan: <strong className="text-slate-200">{activeChar.nickname}</strong>
+                    </span>
+                    <span
+                      className={`mt-2 rounded-full border px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold ${activeChar.badgeColor}`}
+                    >
+                      {activeChar.role}
+                    </span>
+                  </div>
+
+                  {/* Kolom Kanan: Biodata & Biografi Lengkap */}
+                  <div className="space-y-4">
+                    {/* Grid Biodata */}
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                      <div className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-400">Sekolah</div>
+                        <div className="mt-0.5 text-xs font-semibold text-white">{activeChar.school}</div>
+                      </div>
+                      <div className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-400">Kelas</div>
+                        <div className="mt-0.5 text-xs font-semibold text-white">{activeChar.classGrade}</div>
+                      </div>
+                      <div className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-400">Usia / Tinggi</div>
+                        <div className="mt-0.5 text-xs font-semibold text-white">
+                          {activeChar.age} • {activeChar.height}
+                        </div>
+                      </div>
+                      <div className="col-span-2 sm:col-span-3 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-400">Gaya Bertarung / Peran Arena</div>
+                        <div className="mt-0.5 text-xs font-semibold text-amber-300">{activeChar.fightingStyle}</div>
+                      </div>
+                      <div className="col-span-2 sm:col-span-3 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-400">Hobi &amp; Kebiasaan</div>
+                        <div className="mt-0.5 text-xs text-slate-200">{activeChar.hobby}</div>
+                      </div>
+                    </div>
+
+                    {/* Kutipan Khas */}
+                    <blockquote className="rounded-xl border-l-4 border-amber-400/80 bg-slate-950/80 px-3.5 py-2.5 text-xs italic leading-relaxed text-amber-100/95">
+                      {activeChar.quote}
+                    </blockquote>
+
+                    {/* Biografi */}
+                    <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+                      <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Biografi Singkat
+                      </div>
+                      <p className="text-xs sm:text-[13px] leading-relaxed text-slate-200">
+                        {activeChar.bio}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Modal Ending Gallery & Medali */}
       {showEndings && (

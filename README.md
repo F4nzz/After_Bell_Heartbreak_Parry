@@ -31,10 +31,10 @@ Di tengah ketegangan selepas bel pulang, Brian dipertemukan kembali dengan **Nad
 
 | Karakter | Peran | Ciri Khas |
 | :--- | :--- | :--- |
-| **Brian** | Protagonis (Kelas 11-A) | Tenang, refleks defensif tajam, ahli *Perfect Parry* dan serangan balik terukur. |
-| **Nadia** | Jurnalis Mading & Fotografer | Cermat, suportif, memicu *Viewfinder Slow-Mo* untuk membaca celah serangan musuh. |
-| **Salsa** | Kapten Pencak Silat SMA Nusantara Jaya | Tegas, berapi-api, mampu mematahkan pertahanan musuh lewat serangan *Partner Assist*. |
-| **Raka Mahendra** | Pemimpin *Taruna Hitam* (SMK Taruna Karya) | Rival utama sekaligus *Final Boss* Hari ke-7 dengan pola *Feint*, *Combo*, dan *Heavy Unblockable*. |
+| **Brian Pratama** | Protagonis (Kelas 11-A • SMA Nusantara Jaya) | Tenang, refleks defensif tajam, ahli *Perfect Parry* dan serangan balik Pencak Silat. |
+| **Nadia Larasati** | Ketua Tim Mading & Jurnalis (Kelas 11-A) | Cermat, suportif, memicu *Shutter Flash (Viewfinder Slow-Mo)* untuk membaca celah serangan musuh. |
+| **Salsa Kirana Putri** | Kapten Pencak Silat (Kelas 11-B) | Tegas, berapi-api, mampu mematahkan pertahanan musuh lewat *Twin Jurus (Partner Assist)*. |
+| **Raka Mahendra** | Pemimpin *Taruna Hitam* (Kelas 12 • SMK Taruna Karya) | Rival utama sekaligus *Final Boss* Hari ke-7 dengan pola *Feint*, *Combo*, dan *Heavy Unblockable*. |
 | **Karakter Pendukung** | Wali Kelas 11-A, Ibu Brian, Adik Kelas 10, & Petarung *Taruna Hitam* | Memperkaya dinamika kehidupan sekolah dan eskalasi konflik sepanjang 7 hari. |
 
 ---
