@@ -1,24 +1,66 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Award, Coins, Flame, Maximize2, MessageCircle, Minimize2, Play, RotateCcw, Settings, Shield, ShoppingBag, Swords, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
+import { Award, Coins, Flame, FolderOpen, Maximize2, MessageCircle, Minimize2, Play, RotateCcw, Settings, Shield, ShoppingBag, Swords, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
 import CanteenShopModal from './components/CanteenShopModal';
+import ChallengeArenaModal from './components/ChallengeArenaModal';
+import CharacterCodexModal from './components/CharacterCodexModal';
 import CharacterPortrait from './components/CharacterPortrait';
 import CombatCanvas from './components/CombatCanvas';
 import EndingGallery from './components/EndingGallery';
 import PhoneChatModal from './components/PhoneChatModal';
 import PrepActivityModal from './components/PrepActivityModal';
 import RotatePhoneOverlay from './components/RotatePhoneOverlay';
+import SaveLoadModal from './components/SaveLoadModal';
 import SettingsModal from './components/SettingsModal';
 import VisualNovelStage from './components/VisualNovelStage';
 import {
   DAY_COMBAT_ENCOUNTERS,
   DAY_START_NODE,
+  ENDINGS,
   NIGHT_CHATS,
   STORY_NODES,
   evaluateEnding,
 } from './data/storyScript';
-import { DEFAULT_SAVE, clearSave, loadGame, saveGame } from './utils/saveManager';
+import {
+  CH2_COMBAT_ENCOUNTERS,
+  CH2_DAY_START_NODE,
+  CH2_DAY_TITLES,
+  CH2_ENDINGS,
+  CH2_NIGHT_CHATS,
+  CH2_STORY_NODES,
+  evaluateCh2Ending,
+} from './data/chapter2Script';
+import {
+  CH3_COMBAT_ENCOUNTERS,
+  CH3_DAY_START_NODE,
+  CH3_DAY_TITLES,
+  CH3_ENDINGS,
+  CH3_NIGHT_CHATS,
+  CH3_STORY_NODES,
+  evaluateCh3Ending,
+} from './data/chapter3Script';
+import { CHARACTER_CODEX } from './data/characterCodex';
+import {
+  BRIAN_ACTIVE_SKILLS,
+  DEFAULT_SAVE,
+  clearSave,
+  deleteSaveSlot,
+  loadAllSaveSlots,
+  loadGame,
+  saveGame,
+  saveToSlot,
+  setSaveSuspended,
+} from './utils/saveManager';
 import { DIFFICULTY_LEVELS, TEXT_SPEED_MS, loadSettings, saveSettings } from './utils/settingsManager';
 import { getMuted, setBgmVolume, setMuted, setSfxVolume, startBgm, stopBgm, unlockAudio } from './utils/soundSynth';
+
+const BOSS_RUSH_ROSTER = [
+  { id: 'br_gilang', chapter: 1, day: 4, name: 'Gilang "Kapak" (Mini Boss Ch. 1)', hasCounterParry: false, hasFinalClash: false },
+  { id: 'br_raka', chapter: 1, day: 7, name: 'Raka Mahendra (Boss Ch. 1)', hasCounterParry: false, hasFinalClash: false },
+  { id: 'br_hendri', chapter: 2, day: 4, name: 'Hendri "Kobra" (Mini Boss Ch. 2)', hasCounterParry: true, hasFinalClash: false },
+  { id: 'br_bara', chapter: 2, day: 7, name: 'Bara Kusuma (Boss Ch. 2)', hasCounterParry: true, hasFinalClash: false },
+  { id: 'br_arga', chapter: 3, day: 4, name: 'Arga (Mini Boss Ch. 3)', hasCounterParry: true, hasFinalClash: false },
+  { id: 'br_damar', chapter: 3, day: 7, name: 'Damar Wijaya (Final Boss Trilogi)', hasCounterParry: true, hasFinalClash: true },
+];
 
 const PRACTICE_OPPONENTS = [
   {
@@ -98,13 +140,13 @@ const CHARACTER_PROFILES = [
     defaultExpression: 'happy',
     role: 'Ketua Tim Mading & Jurnalis Sekolah',
     school: 'SMA Nusantara Jaya',
-    classGrade: 'Kelas 11-A',
+    classGrade: 'Kelas 11-B',
     age: '17 Tahun',
     height: '162 cm',
     fightingStyle: 'Support: Shutter Flash (Viewfinder Slow-Mo)',
     hobby: 'Fotografi dokumenter, menyusun liputan investigasi mading',
     quote: '“Fakta nggak pernah bohong—dan lewat lensa ini, setiap celah lawan pasti kelihatan.”',
-    bio: 'Teman sekelas Brian sekaligus Ketua Tim Mading SMA Nusantara Jaya. Di permukaan, Nadia tampak tegas, perfeksionis, dan selalu sibuk membawa kamera DSLR serta tumpukan jadwal panitia Festival Sekolah. Di balik sikapnya yang kadang tsundere, ia adalah orang pertama yang menelusuri jejak sabotase Taruna Hitam demi melindungi nama baik sekolah. Pengamatannya yang tajam membantu Brian membaca celah serangan musuh di arena.',
+    bio: 'Siswi kelas 11-B sekaligus Ketua Tim Mading SMA Nusantara Jaya. Di permukaan, Nadia tampak tegas, perfeksionis, dan selalu sibuk membawa kamera DSLR serta tumpukan jadwal panitia Festival Sekolah. Di balik sikapnya yang kadang tsundere, ia adalah orang pertama yang menelusuri jejak sabotase Taruna Hitam demi melindungi nama baik sekolah. Pengamatannya yang tajam membantu Brian membaca celah serangan musuh di arena.',
     badgeColor: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40',
     accentBorder: 'border-indigo-400/50',
   },
@@ -115,13 +157,13 @@ const CHARACTER_PROFILES = [
     defaultExpression: 'happy',
     role: 'Kapten Ekskul Pencak Silat',
     school: 'SMA Nusantara Jaya',
-    classGrade: 'Kelas 11-B',
+    classGrade: 'Kelas 11-C',
     age: '17 Tahun',
     height: '165 cm',
     fightingStyle: 'Support: Twin Jurus (Tag-Team Strike & Pemulihan)',
     hobby: 'Sparring di lapangan belakang, traktir es teh di kantin',
     quote: '“Sekolah ini pernah jadi juara distrik. Selama gue masih berdiri, nggak ada yang boleh injak-injak nama Nusantara Jaya!”',
-    bio: 'Kapten Ekskul Pencak Silat SMA Nusantara Jaya yang enerjik, blak-blakan, dan cepat akrab dengan siapa saja. Meski terlihat ceria dan santai di kantin, Salsa memikul beban besar untuk membangkitkan kembali pamor ekskul silat yang meredup setelah generasi senior lulus. Ia langsung mengenali keahlian silat tersembunyi Brian dan menjadi rekan latihan sekaligus partner tempur yang tak pernah mundur selangkah pun.',
+    bio: 'Siswi kelas 11-C dan Kapten Ekskul Pencak Silat SMA Nusantara Jaya yang enerjik, blak-blakan, dan cepat akrab dengan siapa saja. Meski terlihat ceria dan santai di kantin, Salsa memikul beban besar untuk membangkitkan kembali pamor ekskul silat yang meredup setelah generasi senior lulus. Ia langsung mengenali keahlian silat tersembunyi Brian dan menjadi rekan latihan sekaligus partner tempur yang tak pernah mundur selangkah pun.',
     badgeColor: 'bg-orange-500/20 text-orange-300 border-orange-400/40',
     accentBorder: 'border-orange-400/50',
   },
@@ -157,19 +199,28 @@ export default function App() {
   const [currentEnding, setCurrentEnding] = useState(null);
   const [showProfiles, setShowProfiles] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState('brian');
+  const [showChapterModal, setShowChapterModal] = useState(false);
   const [showEndings, setShowEndings] = useState(false);
   const [showShopModal, setShowShopModal] = useState(false);
   const [showPrepModal, setShowPrepModal] = useState(false);
   const [showPracticeModal, setShowPracticeModal] = useState(false);
   const [showNewGameModal, setShowNewGameModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [saveLoadModal, setSaveLoadModal] = useState({ open: false, mode: 'load' });
+  const [saveSlots, setSaveSlots] = useState(() => loadAllSaveSlots());
   const [appSettings, setAppSettings] = useState(() => loadSettings());
   const [practiceTab, setPracticeTab] = useState('modes'); // 'modes' | 'records'
   const [stageReplayDay, setStageReplayDay] = useState(null);
+  const [stageReplayChapter, setStageReplayChapter] = useState(1);
   const [practiceConfig, setPracticeConfig] = useState({
-    day: 3,
-    enemyName: 'Striker Taruna Hitam',
+    chapter: 1,
+    day: 1,
+    enemyName: 'Brawler Taruna Hitam',
     partner: 'salsa',
+    skillId: 'kuda_kuda_baja',
+    hasCounterParry: false,
+    isTrioSubBoss: false,
+    hasFinalClash: false,
   });
   const [bossRush, setBossRush] = useState({ active: false, stageIdx: 0, hp: null });
   const [endless, setEndless] = useState({ active: false, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
@@ -177,6 +228,92 @@ export default function App() {
   const [lastCombatStats, setLastCombatStats] = useState(null);
   const [muted, setLocalMuted] = useState(() => getMuted());
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [adminBarOpen, setAdminBarOpen] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('admin') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [previewMode, setPreviewMode] = useState('real'); // 'real' | 'fresh' | 'admin'
+  const versionTapRef = useRef({ count: 0, lastAt: 0 });
+
+  const buildAdminUnlockState = () => {
+    const allRanks = {};
+    [1, 2, 3, 4, 5, 6, 7].forEach((d) => {
+      allRanks[`d_${d}`] = 'S';
+      allRanks[`c2_d_${d}`] = 'S';
+      allRanks[`c3_d_${d}`] = 'S';
+    });
+    const allDefeated = [];
+    [1, 2, 3].forEach((ch) => {
+      [1, 2, 3, 4, 5, 6, 7].forEach((d) => allDefeated.push(`ch${ch}_d${d}`));
+    });
+    return {
+      ...DEFAULT_SAVE,
+      coins: 9999,
+      inventory: { isotonic: 9, chalk: 9, flash: 9 },
+      skills: { parryHeal: true, heavyCounter: true, ironWill: true },
+      unlockedActiveSkills: Object.keys(BRIAN_ACTIVE_SKILLS),
+      equippedActiveSkill: 'tangkisan_nusantara',
+      easterEggs: { mangUjangTalks: 3, coupleKeychain: true, madingSecret: true },
+      unlockedCharacters: CHARACTER_CODEX.map((c) => c.id),
+      defeatedEnemies: allDefeated,
+      bestRanks: allRanks,
+      bossRushBest: BOSS_RUSH_ROSTER.length,
+      endlessBest: 15,
+      achievements: [
+        'untouchable',
+        'parry_master',
+        'dojo_master',
+        'boss_rush_champ',
+        'ending_collector',
+        'all_rank_s',
+      ],
+      unlockedEndings: [
+        ...Object.keys(ENDINGS),
+        ...Object.keys(CH2_ENDINGS),
+        ...Object.keys(CH3_ENDINGS),
+      ],
+    };
+  };
+
+  const switchPreviewMode = (mode) => {
+    if (mode === 'fresh') {
+      setSaveSuspended(true);
+      setPreviewMode('fresh');
+      setGameState({ ...DEFAULT_SAVE });
+      setHasSave(false);
+      pushToast('Preview: Mode Pemain Baru (Before • Default Terkunci)');
+    } else if (mode === 'admin') {
+      setSaveSuspended(true);
+      setPreviewMode('admin');
+      setGameState(buildAdminUnlockState());
+      setHasSave(true);
+      pushToast('★ Preview: Mode Admin (After • Semua 100% Terbuka!)');
+    } else {
+      setSaveSuspended(false);
+      setPreviewMode('real');
+      const realSave = loadGame();
+      setGameState(realSave || { ...DEFAULT_SAVE });
+      setHasSave(Boolean(realSave?.updatedAt));
+      pushToast('Kembali ke Save Asli Anda');
+    }
+  };
+
+  const handleVersionTap = () => {
+    const now = Date.now();
+    if (now - versionTapRef.current.lastAt > 2000) {
+      versionTapRef.current.count = 0;
+    }
+    versionTapRef.current.count += 1;
+    versionTapRef.current.lastAt = now;
+    if (versionTapRef.current.count >= 5) {
+      versionTapRef.current.count = 0;
+      setAdminBarOpen(true);
+      pushToast('★ Panel Admin Preview (Before/After) Aktif!');
+    }
+  };
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -317,30 +454,41 @@ export default function App() {
 
   const handleBuyItem = (item) => {
     if ((gameState.coins || 0) < item.cost) return;
-    if (item.type === 'gift') {
-      if (screen !== 'story') return;
-      if (gameState.giftDoneDay === gameState.day) return;
-    }
     setGameState((prev) => {
       if ((prev.coins || 0) < item.cost) return prev;
-      const next = { ...prev, coins: prev.coins - item.cost };
-      if (item.type === 'item') {
-        next.inventory = {
+      const next = {
+        ...prev,
+        coins: prev.coins - item.cost,
+        inventory: {
           ...(prev.inventory || {}),
           [item.id]: ((prev.inventory || {})[item.id] || 0) + 1,
-        };
-      } else if (item.type === 'gift' && item.target) {
-        if (prev.giftDoneDay === prev.day) return prev;
-        next.affinity = {
-          ...(prev.affinity || {}),
-          [item.target]: Math.min(100, ((prev.affinity || {})[item.target] || 0) + 10),
-        };
-        next.giftDoneDay = prev.day;
-      }
+        },
+      };
       saveGame(next);
       return next;
     });
-    pushToast(item.type === 'gift' ? `Hadiah diberikan! +10 Affinity ♥ (1x/Hari)` : `${item.name} ditambahkan ke tas!`);
+    pushToast(`${item.name} ditambahkan ke tas!`);
+  };
+
+  const handleTalkMangUjang = () => {
+    setGameState((prev) => {
+      const prevTalks = prev.easterEggs?.mangUjangTalks || 0;
+      const nextTalks = prevTalks + 1;
+      const unlocked = Boolean(prev.easterEggs?.coupleKeychain) || nextTalks >= 3;
+      const prevChars = prev.unlockedCharacters || ['brian'];
+      const nextChars = prevChars.includes('ujang') ? prevChars : [...prevChars, 'ujang'];
+      const next = {
+        ...prev,
+        unlockedCharacters: nextChars,
+        easterEggs: {
+          ...(prev.easterEggs || {}),
+          mangUjangTalks: nextTalks,
+          coupleKeychain: unlocked,
+        },
+      };
+      saveGame(next);
+      return next;
+    });
   };
 
   const handleBuySkill = (skill) => {
@@ -381,15 +529,172 @@ export default function App() {
     setScreen('story');
   };
 
+  const activeChapter = gameState.chapter || 1;
+  const activeNodes =
+    activeChapter === 3 ? CH3_STORY_NODES : activeChapter === 2 ? CH2_STORY_NODES : STORY_NODES;
+  const activeDayStart =
+    activeChapter === 3
+      ? CH3_DAY_START_NODE
+      : activeChapter === 2
+      ? CH2_DAY_START_NODE
+      : DAY_START_NODE;
+  const activeEncounters =
+    activeChapter === 3
+      ? CH3_COMBAT_ENCOUNTERS
+      : activeChapter === 2
+      ? CH2_COMBAT_ENCOUNTERS
+      : DAY_COMBAT_ENCOUNTERS;
+  const activeNightChats =
+    activeChapter === 3
+      ? CH3_NIGHT_CHATS
+      : activeChapter === 2
+      ? CH2_NIGHT_CHATS
+      : NIGHT_CHATS;
+  const activeDayTitles =
+    activeChapter === 3 ? CH3_DAY_TITLES : activeChapter === 2 ? CH2_DAY_TITLES : DAY_TITLES;
+
+  const startChapter3 = () => {
+    unlockAudio();
+    setShowChapterModal(false);
+    setIsPracticeMode(false);
+    setStageReplayDay(null);
+    setBossRush({ active: false, stageIdx: 0, hp: null });
+    setEndless({ active: false, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
+    setDailyBuff({ bonusHp: 0, bonusParryWindow: 0, bonusCounterDmg: 0, bonusSupport: 0, label: null });
+
+    const baseSkills = gameState.unlockedActiveSkills || ['kuda_kuda_baja'];
+    const carriedSkills = Array.from(
+      new Set([...baseSkills, 'kuda_kuda_baja', 'sabetan_kilat', 'langkah_bayangan'])
+    );
+
+    const nextState = {
+      ...gameState,
+      chapter: 3,
+      day: 1,
+      nodeId: 'c3_d1_start',
+      unlockedActiveSkills: carriedSkills,
+      equippedActiveSkill: 'langkah_bayangan',
+      prepDoneDay: null,
+    };
+    saveGame(nextState);
+    setGameState(nextState);
+    setHasSave(true);
+    setScreen('story');
+    showTransitionCard(
+      'Chapter 3 • Bel Terakhir: Janji Nusantara',
+      CH3_DAY_TITLES[1],
+      'Juni 2024 • Pekan SAT & Kelulusan'
+    );
+  };
+
+  const startChapter2 = () => {
+    unlockAudio();
+    setShowChapterModal(false);
+    setIsPracticeMode(false);
+    setStageReplayDay(null);
+    setBossRush({ active: false, stageIdx: 0, hp: null });
+    setEndless({ active: false, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
+    setDailyBuff({ bonusHp: 0, bonusParryWindow: 0, bonusCounterDmg: 0, bonusSupport: 0, label: null });
+
+    const introNode =
+      gameState.storyFlags?.ch1Ending === 'langkah_sendiri'
+        ? 'c2_d1_intro_solo'
+        : 'c2_d1_intro_team';
+
+    const baseSkills = gameState.unlockedActiveSkills || ['kuda_kuda_baja'];
+    const carriedSkills = Array.from(new Set([...baseSkills, 'kuda_kuda_baja', 'sabetan_kilat']));
+
+    const nextState = {
+      ...gameState,
+      chapter: 2,
+      day: 1,
+      nodeId: introNode,
+      unlockedActiveSkills: carriedSkills,
+      equippedActiveSkill: carriedSkills.includes('sabetan_kilat') ? 'sabetan_kilat' : 'kuda_kuda_baja',
+      prepDoneDay: null,
+    };
+    saveGame(nextState);
+    setGameState(nextState);
+    setHasSave(true);
+    setScreen('story');
+    showTransitionCard(
+      'Chapter 2 • Gema Gelanggang',
+      CH2_DAY_TITLES[1],
+      'April – Mei 2024 • POPDA Kota'
+    );
+  };
+
   const currentNode =
-    STORY_NODES[gameState.nodeId] ||
-    STORY_NODES[DAY_START_NODE[gameState.day]] ||
-    STORY_NODES.d1_class_1;
-  const currentEncounter = DAY_COMBAT_ENCOUNTERS[gameState.day] || DAY_COMBAT_ENCOUNTERS[1];
+    activeNodes[gameState.nodeId] ||
+    activeNodes[activeDayStart[gameState.day]] ||
+    (activeChapter === 3
+      ? CH3_STORY_NODES.c3_d1_start
+      : activeChapter === 2
+      ? CH2_STORY_NODES.c2_d1_intro_team
+      : STORY_NODES.d1_home_1);
+  const currentEncounter = activeEncounters[gameState.day] || activeEncounters[1];
+
+  // Auto-unlock karakter ke Ensiklopedia saat ditemui di cerita
+  useEffect(() => {
+    if (screen !== 'story' || !currentNode) return;
+    const found = new Set();
+    if (currentNode.speakerId) found.add(currentNode.speakerId);
+    (currentNode.characters || []).forEach((c) => {
+      if (c?.id) found.add(c.id);
+    });
+    const combinedText = `${currentNode.speaker || ''} ${currentNode.text || ''}`.toLowerCase();
+    if (combinedText.includes('bagas')) found.add('bagas');
+    if (combinedText.includes('citra')) found.add('citra');
+    if (combinedText.includes('fajar')) found.add('fajar');
+    if (combinedText.includes('dion')) found.add('dion');
+    if (combinedText.includes('bu ratna')) found.add('ratna');
+    if (combinedText.includes('fahri')) found.add('fahri');
+    if (combinedText.includes('diva')) found.add('diva');
+    if (found.size === 0) return;
+
+    setGameState((prev) => {
+      const existing = prev.unlockedCharacters || ['brian'];
+      const additions = [...found].filter((id) => !existing.includes(id));
+      if (additions.length === 0) return prev;
+      const next = {
+        ...prev,
+        unlockedCharacters: [...existing, ...additions],
+      };
+      saveGame(next);
+      return next;
+    });
+  }, [screen, currentNode]);
 
   const handleAdvance = () => {
+    // Terapkan efek node saat melangkah maju (unlock Skill Aktif / Easter Egg)
+    if (currentNode.unlockActiveSkill) {
+      const skId = currentNode.unlockActiveSkill;
+      const sk = BRIAN_ACTIVE_SKILLS[skId];
+      setGameState((prev) => {
+        const list = prev.unlockedActiveSkills || ['kuda_kuda_baja'];
+        const nextList = list.includes(skId) ? list : [...list, skId];
+        return {
+          ...prev,
+          unlockedActiveSkills: nextList,
+          equippedActiveSkill: skId,
+        };
+      });
+      if (sk) pushToast(`★ Skill Aktif Baru: ${sk.name} Terbuka!`);
+    }
+    if (currentNode.setEasterEgg) {
+      setGameState((prev) => ({
+        ...prev,
+        easterEggs: { ...(prev.easterEggs || {}), ...currentNode.setEasterEgg },
+      }));
+      pushToast('★ Easter Egg Ditemukan: Pojok Nusantara 2024!');
+    }
+
     if (currentNode.triggerEndingWin) {
       unlockAndShowEnding(true);
+      return;
+    }
+    if (currentNode.triggerNightChat) {
+      setScreen('chat');
       return;
     }
     if (currentNode.triggerCombatDay) {
@@ -403,10 +708,10 @@ export default function App() {
         gameState.day === 7
           ? 'FINAL BOSS DUEL'
           : gameState.day === 4
-          ? 'MINI BOSS • HARI 4'
+          ? '★ MINI BOSS • HARI 4'
           : `AFTER BELL • HARI ${gameState.day}`,
         `VS ${currentEncounter.enemyName}`,
-        currentEncounter.supportNote || 'Siapkan refleks Parry & Dodge!'
+        currentEncounter.supportNote || 'Gunakan Skill Aktif Brian & incar Zona Emas!'
       );
       return;
     }
@@ -421,8 +726,17 @@ export default function App() {
   const handleSkipStory = () => {
     let cursor = currentNode;
     let guard = 0;
-    while (cursor && !cursor.choices && !cursor.triggerCombatDay && cursor.next && guard < 20) {
-      cursor = STORY_NODES[cursor.next];
+    while (
+      cursor &&
+      !cursor.choices &&
+      !cursor.triggerCombatDay &&
+      !cursor.triggerNightChat &&
+      !cursor.triggerEndingWin &&
+      !cursor.unlockActiveSkill &&
+      cursor.next &&
+      guard < 20
+    ) {
+      cursor = activeNodes[cursor.next];
       guard += 1;
     }
     if (cursor && cursor.id !== currentNode.id) {
@@ -435,67 +749,47 @@ export default function App() {
 
   const handleSelectChoice = (choice) => {
     const parts = [];
-    if (choice.unlockContact) {
-      parts.push(`Kontak ${choice.unlockContact === 'nadia' ? 'Nadia' : 'Salsa'} tersimpan! 📱`);
+    if (choice.dailyBuff?.label) {
+      parts.push(`★ ${choice.dailyBuff.label}`);
     }
-    if (choice.affinityDelta) {
-      Object.entries(choice.affinityDelta).forEach(([k, v]) => {
-        const label = k === 'nadia' ? 'Nadia' : 'Salsa';
-        if (v > 0) parts.push(`+${v} Affinity ${label} ♥`);
-        else if (v < 0) parts.push(`${v} Affinity ${label} 💔`);
-      });
+    if (choice.setFlag?.day7TeamMode === 'team') {
+      parts.push('⚡ TAG-TEAM! Nadia & Salsa Aktif');
+    } else if (choice.setFlag?.day7TeamMode === 'solo') {
+      parts.push('Mode Solo: Skill Aktif Brian');
     }
-    if (choice.combatBuff?.bonusHp) parts.push(`+${choice.combatBuff.bonusHp} Max HP`);
-    if (choice.combatBuff?.bonusSupport) parts.push(`+${choice.combatBuff.bonusSupport}% Support`);
     if (parts.length > 0) {
       pushToast(parts.join('  •  '));
     }
 
-    if (choice.preferredRoute) {
-      setDayRoute(choice.preferredRoute);
-    }
-    if (choice.combatBuff) {
+    if (choice.dailyBuff) {
       setDailyBuff((prev) => ({
-        bonusHp: (prev.bonusHp || 0) + (choice.combatBuff.bonusHp || 0),
-        bonusSupport: (prev.bonusSupport || 0) + (choice.combatBuff.bonusSupport || 0),
+        bonusHp: (prev.bonusHp || 0) + (choice.dailyBuff.bonusHp || 0),
+        bonusParryWindow: (prev.bonusParryWindow || 0) + (choice.dailyBuff.bonusParryWindow || 0),
+        bonusCounterDmg: (prev.bonusCounterDmg || 0) + (choice.dailyBuff.bonusCounterDmg || 0),
+        bonusSupport: (prev.bonusSupport || 0) + (choice.dailyBuff.bonusSupport || 0),
+        label: choice.dailyBuff.label || prev.label,
       }));
     }
 
-    const targetNext = choice.next || DAY_START_NODE[gameState.day] || 'd1_class_1';
+    const targetNext = choice.next || activeDayStart[gameState.day] || 'd1_home_1';
 
-    setGameState((prev) => {
-      const nextAffinity = { ...prev.affinity };
-      const nextMet = { ...(prev.metCharacters || { nadia: false, salsa: false }) };
-      const nextContacts = { ...(prev.contacts || { nadia: false, salsa: false }) };
-
-      if (choice.unlockContact) {
-        nextContacts[choice.unlockContact] = true;
-        nextMet[choice.unlockContact] = true;
-      }
-
-      if (choice.affinityDelta) {
-        Object.entries(choice.affinityDelta).forEach(([charKey, delta]) => {
-          nextAffinity[charKey] = Math.max(
-            0,
-            Math.min(100, (nextAffinity[charKey] || 0) + delta)
-          );
-          if (charKey === 'nadia' || charKey === 'salsa') {
-            nextMet[charKey] = true;
-          }
-        });
-      }
-      return {
-        ...prev,
-        affinity: nextAffinity,
-        metCharacters: nextMet,
-        contacts: nextContacts,
-        nodeId: targetNext,
-      };
-    });
+    setGameState((prev) => ({
+      ...prev,
+      coins: (prev.coins || 0) + (choice.dailyBuff?.bonusCoins || 0),
+      storyFlags: choice.setFlag
+        ? { ...(prev.storyFlags || {}), ...choice.setFlag }
+        : prev.storyFlags,
+      nodeId: targetNext,
+    }));
   };
 
   const unlockAndShowEnding = (wonFinal) => {
-    const ending = evaluateEnding(gameState.affinity, wonFinal);
+    const ending =
+      activeChapter === 3
+        ? evaluateCh3Ending(gameState.storyFlags, wonFinal)
+        : activeChapter === 2
+        ? evaluateCh2Ending(gameState.storyFlags, wonFinal)
+        : evaluateEnding(gameState.storyFlags, wonFinal);
     setCurrentEnding(ending);
     setGameState((prev) => {
       const existing = prev.unlockedEndings || [];
@@ -508,6 +802,14 @@ export default function App() {
       }
       return {
         ...prev,
+        storyFlags: {
+          ...(prev.storyFlags || {}),
+          ...(activeChapter === 3
+            ? { ch3Ending: ending.id }
+            : activeChapter === 2
+            ? { ch2Ending: ending.id }
+            : { ch1Ending: ending.id }),
+        },
         unlockedEndings,
         achievements: nextAch,
       };
@@ -577,10 +879,14 @@ export default function App() {
       if (!bossRush.active) {
         const rankOrder = { S: 4, A: 3, B: 2, C: 1 };
         const key = stageReplayDay
-          ? `d_${stageReplayDay}`
+          ? stageReplayChapter === 1
+            ? `d_${stageReplayDay}`
+            : `c${stageReplayChapter}_d_${stageReplayDay}`
           : isPracticeMode
           ? `p_${practiceConfig.day}`
-          : `d_${gameState.day}`;
+          : activeChapter === 1
+          ? `d_${gameState.day}`
+          : `c${activeChapter}_d_${gameState.day}`;
         if ((rankOrder[stats.rank] || 0) > (rankOrder[nextBestRanks[key]] || 0)) {
           nextBestRanks[key] = stats.rank;
         }
@@ -592,6 +898,12 @@ export default function App() {
         nextAch.push('all_rank_s');
       }
 
+      const nextDefeated = [...(prev.defeatedEnemies || [])];
+      if (!isPracticeMode && !bossRush.active && !endless.active && !stageReplayDay) {
+        const dKey = `ch${activeChapter}_d${gameState.day}`;
+        if (!nextDefeated.includes(dKey)) nextDefeated.push(dKey);
+      }
+
       const nextState = {
         ...prev,
         coins: (prev.coins || 0) + totalCoinsEarned,
@@ -599,19 +911,20 @@ export default function App() {
           ? stats.remainingInventory
           : prev.inventory,
         bestRanks: nextBestRanks,
+        defeatedEnemies: nextDefeated,
         achievements: nextAch,
       };
       saveGame(nextState);
       return nextState;
     });
 
-    // Mode Boss Rush: Lanjut ke ronde berikutnya (5 ronde beruntun)
+    // Mode Boss Rush Trilogi: Lanjut ke ronde berikutnya (6 Mini Boss & Boss beruntun • Master Silat)
     if (bossRush.active) {
       const clearedCount = bossRush.stageIdx + 1;
       setGameState((prev) => {
         const nextBest = Math.max(prev.bossRushBest || 0, clearedCount);
         const nextAch = [...(prev.achievements || [])];
-        if (clearedCount >= PRACTICE_OPPONENTS.length && !nextAch.includes('boss_rush_champ')) {
+        if (clearedCount >= BOSS_RUSH_ROSTER.length && !nextAch.includes('boss_rush_champ')) {
           nextAch.push('boss_rush_champ');
         }
         const updated = { ...prev, bossRushBest: nextBest, achievements: nextAch };
@@ -619,18 +932,18 @@ export default function App() {
         return updated;
       });
 
-      if (clearedCount < PRACTICE_OPPONENTS.length) {
-        const nextOpp = PRACTICE_OPPONENTS[clearedCount];
+      if (clearedCount < BOSS_RUSH_ROSTER.length) {
+        const nextOpp = BOSS_RUSH_ROSTER[clearedCount];
         setBossRush({ active: true, stageIdx: clearedCount, hp: stats.hpLeft || 50 });
         setCombatKey((k) => k + 1);
         showTransitionCard(
-          `BOSS RUSH • RONDE ${clearedCount + 1}/${PRACTICE_OPPONENTS.length}`,
+          `BOSS RUSH (MASTER) • RONDE ${clearedCount + 1}/${BOSS_RUSH_ROSTER.length}`,
           `VS ${nextOpp.name}`,
-          `HP tersisa dibawa ke ronde ini!`
+          `HP tersisa dibawa ke ronde ini • Master Silat!`
         );
         return;
       }
-      // Semua 5 ronde Boss Rush selesai!
+      // Semua 6 ronde Boss Rush Trilogi selesai!
       setLastCombatMode('boss_rush');
       setBossRush({ active: false, stageIdx: 0, hp: null });
       setCombatOutcome('win');
@@ -682,29 +995,71 @@ export default function App() {
     setScreen('combat_result');
   };
 
-  const handleCompleteDayChat = (affinityDelta) => {
+  const handleCompleteDayChat = () => {
     const nextDay = Math.min(7, gameState.day + 1);
     setDayRoute(null);
-    setDailyBuff({ bonusHp: 0, bonusSupport: 0 });
-    setGameState((prev) => {
-      const nextAffinity = { ...prev.affinity };
-      if (affinityDelta) {
-        Object.entries(affinityDelta).forEach(([charKey, delta]) => {
-          nextAffinity[charKey] = Math.max(
-            0,
-            Math.min(100, (nextAffinity[charKey] || 0) + delta)
-          );
-        });
-      }
-      return {
-        ...prev,
-        day: nextDay,
-        nodeId: DAY_START_NODE[nextDay],
-        affinity: nextAffinity,
-      };
-    });
+    setDailyBuff({ bonusHp: 0, bonusParryWindow: 0, bonusCounterDmg: 0, bonusSupport: 0, label: null });
+    setGameState((prev) => ({
+      ...prev,
+      day: nextDay,
+      nodeId: activeDayStart[nextDay],
+    }));
     setScreen('story');
-    showTransitionCard(`Chapter 1 • Hari ${nextDay}`, DAY_TITLES[nextDay], 'SMA Nusantara Jaya');
+    showTransitionCard(
+      `Chapter ${activeChapter} • Hari ${nextDay}`,
+      activeDayTitles[nextDay],
+      activeChapter === 3
+        ? 'Juni 2024 • Bel Terakhir'
+        : activeChapter === 2
+        ? 'POPDA Kota 2024 • GOR Kota'
+        : 'SMA Nusantara Jaya • 2024'
+    );
+  };
+
+  const handleSaveToSlot = (slotNum) => {
+    const snapshot = { ...gameState, dayRoute, dailyBuff, pendingNodeId };
+    const updated = saveToSlot(
+      slotNum,
+      {
+        scene: currentNode?.scene || 'classroom',
+        dayLabel: currentNode?.dayLabel,
+        phaseLabel: currentNode?.phaseLabel,
+        speaker: currentNode?.speaker,
+        previewText: currentNode?.text,
+      },
+      snapshot
+    );
+    setSaveSlots(updated);
+    pushToast(`Progres berhasil disimpan ke Slot 0${slotNum}! 💾`);
+  };
+
+  const handleLoadFromSlot = (slot) => {
+    if (!slot?.state) return;
+    unlockAudio();
+    if (previewMode !== 'real') {
+      setSaveSuspended(false);
+      setPreviewMode('real');
+    }
+    setIsPracticeMode(false);
+    setStageReplayDay(null);
+    setBossRush({ active: false, stageIdx: 0, hp: null });
+    setEndless({ active: false, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
+    const loaded = { ...DEFAULT_SAVE, ...slot.state };
+    setGameState(loaded);
+    setDayRoute(loaded.dayRoute || null);
+    setDailyBuff(loaded.dailyBuff || DEFAULT_SAVE.dailyBuff);
+    setPendingNodeId(loaded.pendingNodeId || null);
+    saveGame(loaded);
+    setHasSave(true);
+    setSaveLoadModal({ open: false, mode: 'load' });
+    setScreen('story');
+    pushToast(`Slot 0${slot.slotNum} dimuat (Ch.${loaded.chapter || 1} • Hari ${loaded.day || 1})!`);
+  };
+
+  const handleDeleteSlot = (slotNum) => {
+    const updated = deleteSaveSlot(slotNum);
+    setSaveSlots(updated);
+    pushToast(`Slot 0${slotNum} dihapus.`);
   };
 
   const renderGlobalOverlays = () => (
@@ -739,7 +1094,7 @@ export default function App() {
             <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h2 className="text-lg font-extrabold text-white">Mulai Ulang Chapter 1</h2>
-                <p className="text-xs text-slate-400">Pilih gaya bermain untuk mengejar 5 Ending!</p>
+                <p className="text-xs text-slate-400">Pilih gaya bermain untuk mengejar 3 Ending Chapter 1!</p>
               </div>
               <button
                 type="button"
@@ -775,6 +1130,23 @@ export default function App() {
             </div>
           </div>
         </div>
+      )}
+      {/* Modal Save & Load Multi-Slot (dapat dibuka dari Menu Utama maupun Visual Novel) */}
+      {saveLoadModal.open && (
+        <SaveLoadModal
+          initialMode={saveLoadModal.mode}
+          canSave={screen === 'story'}
+          autoSaveData={loadGame()}
+          slots={saveSlots}
+          onSaveSlot={handleSaveToSlot}
+          onLoadSlot={handleLoadFromSlot}
+          onLoadAutoSave={() => {
+            setSaveLoadModal({ open: false, mode: 'load' });
+            handleContinue();
+          }}
+          onDeleteSlot={handleDeleteSlot}
+          onClose={() => setSaveLoadModal({ open: false, mode: 'load' })}
+        />
       )}
       {/* Modal Pengaturan Aplikasi (Settings Apps) — dapat dibuka dari Menu, VN, maupun Pause Combat */}
       {showSettingsModal && (
@@ -828,15 +1200,22 @@ export default function App() {
         {renderGlobalOverlays()}
         <VisualNovelStage
           node={currentNode}
-          affinity={gameState.affinity}
+          activeSkillLabel={
+            (BRIAN_ACTIVE_SKILLS[gameState.equippedActiveSkill] || BRIAN_ACTIVE_SKILLS.kuda_kuda_baja).name
+          }
+          dailyBuffLabel={dailyBuff?.label || null}
           coins={gameState.coins || 0}
           prepDone={gameState.prepDoneDay === gameState.day}
           textSpeedMs={TEXT_SPEED_MS[appSettings.textSpeed] ?? 20}
-          isModalOpen={showShopModal || showPrepModal || showSettingsModal || Boolean(titleCard)}
+          isModalOpen={showShopModal || showPrepModal || showSettingsModal || saveLoadModal.open || Boolean(titleCard)}
           onAdvance={handleAdvance}
           onSelectChoice={handleSelectChoice}
           onOpenShop={() => setShowShopModal(true)}
           onOpenPrep={() => setShowPrepModal(true)}
+          onOpenSaveLoad={() => {
+            setSaveSlots(loadAllSaveSlots());
+            setSaveLoadModal({ open: true, mode: 'save' });
+          }}
           onOpenSettings={() => setShowSettingsModal(true)}
           onSkip={handleSkipStory}
           onBackToMenu={() => setScreen('menu')}
@@ -846,12 +1225,9 @@ export default function App() {
             coins={gameState.coins || 0}
             inventory={gameState.inventory || {}}
             skills={gameState.skills || {}}
-            canGiveGift={gameState.giftDoneDay !== gameState.day}
-            giftLockReason={
-              gameState.giftDoneDay === gameState.day
-                ? 'Sudah beri hadiah hari ini (1x/Hari)'
-                : null
-            }
+            mangUjangTalks={gameState.easterEggs?.mangUjangTalks || 0}
+            coupleKeychain={Boolean(gameState.easterEggs?.coupleKeychain)}
+            onTalkMangUjang={handleTalkMangUjang}
             onBuyItem={handleBuyItem}
             onBuySkill={handleBuySkill}
             onClose={() => setShowShopModal(false)}
@@ -869,11 +1245,17 @@ export default function App() {
   }
 
   if (screen === 'combat') {
-    const rushOpp = bossRush.active ? PRACTICE_OPPONENTS[bossRush.stageIdx] : null;
+    const rushOpp = bossRush.active ? BOSS_RUSH_ROSTER[bossRush.stageIdx] : null;
     const endlessOpp = endless.active
       ? PRACTICE_OPPONENTS[(endless.wave - 1) % PRACTICE_OPPONENTS.length]
       : null;
-    const replayEncounter = stageReplayDay ? DAY_COMBAT_ENCOUNTERS[stageReplayDay] : null;
+    const replayEncMap =
+      stageReplayChapter === 3
+        ? CH3_COMBAT_ENCOUNTERS
+        : stageReplayChapter === 2
+        ? CH2_COMBAT_ENCOUNTERS
+        : DAY_COMBAT_ENCOUNTERS;
+    const replayEncounter = stageReplayDay ? replayEncMap[stageReplayDay] : null;
 
     const encounter = endless.active && endlessOpp
       ? { enemyName: endlessOpp.name, day: endlessOpp.day }
@@ -886,35 +1268,83 @@ export default function App() {
       : { enemyName: currentEncounter.enemyName, day: gameState.day };
 
     const isSideMode = isPracticeMode || bossRush.active || endless.active || Boolean(stageReplayDay);
-    const combatAffinity = isSideMode
-      ? practiceConfig.partner === 'nadia'
-        ? { nadia: 100, salsa: 0 }
-        : { nadia: 0, salsa: 100 }
-      : gameState.affinity;
+    const resolvedTagTeamMode = isSideMode
+      ? practiceConfig.partner || 'salsa'
+      : currentEncounter.tagTeamMode === 'dynamic_ch2'
+      ? gameState.storyFlags?.ch2PartnerChoice || 'raka'
+      : currentEncounter.tagTeamMode === 'dynamic'
+      ? gameState.storyFlags?.day7TeamMode === 'solo'
+        ? 'none'
+        : 'both'
+      : currentEncounter.tagTeamMode || 'none';
 
     const effectiveDifficulty =
-      endless.active && endless.wave >= 5 ? 'master' : gameState.difficulty || 'normal';
+      bossRush.active || (endless.active && endless.wave >= 5)
+        ? 'master'
+        : gameState.difficulty || 'normal';
+
+    const resolvedCombatChapter = bossRush.active && rushOpp
+      ? rushOpp.chapter
+      : isPracticeMode
+      ? practiceConfig.chapter || 1
+      : stageReplayDay
+      ? stageReplayChapter
+      : isSideMode
+      ? 2
+      : activeChapter;
+
+    const resolvedCounterParry = bossRush.active && rushOpp
+      ? Boolean(rushOpp.hasCounterParry)
+      : isPracticeMode
+      ? Boolean(practiceConfig.hasCounterParry)
+      : stageReplayDay && replayEncounter
+      ? Boolean(replayEncounter.hasCounterParry)
+      : !isSideMode && Boolean(currentEncounter.hasCounterParry);
+
+    const resolvedTrioSubBoss = isPracticeMode
+      ? Boolean(practiceConfig.isTrioSubBoss)
+      : stageReplayDay && replayEncounter
+      ? Boolean(replayEncounter.isTrioSubBoss)
+      : !isSideMode && Boolean(currentEncounter.isTrioSubBoss);
+
+    const resolvedFinalClash = bossRush.active && rushOpp
+      ? Boolean(rushOpp.hasFinalClash)
+      : isPracticeMode
+      ? Boolean(practiceConfig.hasFinalClash)
+      : stageReplayDay && replayEncounter
+      ? Boolean(replayEncounter.hasFinalClash)
+      : !isSideMode && Boolean(currentEncounter.hasFinalClash);
 
     return (
       <main className="h-dvh w-full overflow-hidden bg-slate-950">
         {renderGlobalOverlays()}
         <CombatCanvas
           key={combatKey}
+          chapter={resolvedCombatChapter}
           day={encounter.day}
           enemyName={encounter.enemyName}
-          affinity={combatAffinity}
-          preferredPartner={isSideMode ? practiceConfig.partner : dayRoute}
-          supportMode={isSideMode ? 'auto' : currentEncounter.supportMode || 'auto'}
+          preferredPartner={isSideMode ? practiceConfig.partner : null}
+          supportMode={resolvedTagTeamMode}
           supportNote={isSideMode ? null : currentEncounter.supportNote || null}
-          dailyBuff={isSideMode ? { bonusHp: 0, bonusSupport: 0 } : dailyBuff}
+          hasCounterParry={resolvedCounterParry}
+          isTrioSubBoss={resolvedTrioSubBoss}
+          hasFinalClash={resolvedFinalClash}
+          dailyBuff={isSideMode ? { bonusHp: 0, bonusParryWindow: 0, bonusCounterDmg: 0, bonusSupport: 0 } : dailyBuff}
           skills={gameState.skills || {}}
+          activeSkillId={isSideMode ? practiceConfig.skillId || 'kuda_kuda_baja' : gameState.equippedActiveSkill || 'kuda_kuda_baja'}
+          unlockedActiveSkills={
+            isSideMode
+              ? ['kuda_kuda_baja', 'sabetan_kilat', 'langkah_bayangan', 'tangkisan_nusantara']
+              : gameState.unlockedActiveSkills || ['kuda_kuda_baja']
+          }
+          coupleKeychain={Boolean(gameState.easterEggs?.coupleKeychain)}
           initialInventory={isSideMode ? { isotonic: 2, chalk: 1, flash: 1 } : gameState.inventory}
           initialPlayerHp={endless.active ? endless.hp : bossRush.active ? bossRush.hp : null}
           stageBadge={
             endless.active
               ? `ENDLESS WAVE ${endless.wave}`
               : bossRush.active
-              ? `BOSS RUSH ${bossRush.stageIdx + 1}/${PRACTICE_OPPONENTS.length}`
+              ? `BOSS RUSH ${bossRush.stageIdx + 1}/${BOSS_RUSH_ROSTER.length}`
               : stageReplayDay
               ? `REKOR HARI ${stageReplayDay}`
               : null
@@ -1066,22 +1496,41 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    setGameState((prev) => ({ ...prev, nodeId: 'd7_post_duel_raka' }));
+                    const postFinal =
+                      activeChapter === 3
+                        ? 'c3_d7_post_duel_damar'
+                        : activeChapter === 2
+                        ? 'c2_d7_post_duel_bara'
+                        : 'd7_post_duel_raka';
+                    setGameState((prev) => ({ ...prev, nodeId: postFinal }));
                     setScreen('story');
                   }}
                   className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:brightness-110"
                 >
                   <Trophy className="h-4 w-4" />
-                  Lanjut ke Epilog Chapter 1
+                  Lanjut ke Epilog Chapter {activeChapter}
                 </button>
               ) : (
                 <button
                   type="button"
-                  onClick={() => setScreen('chat')}
+                  onClick={() => {
+                    const postNodeId =
+                      activeChapter === 3
+                        ? `c3_d${gameState.day}_post_combat`
+                        : activeChapter === 2
+                        ? `c2_d${gameState.day}_post_combat`
+                        : `d${gameState.day}_post_combat`;
+                    if (activeNodes[postNodeId]) {
+                      setGameState((prev) => ({ ...prev, nodeId: postNodeId }));
+                      setScreen('story');
+                    } else {
+                      setScreen('chat');
+                    }
+                  }}
                   className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  Lanjut ke Chat Malam
+                  Lanjut Cerita Hari {gameState.day}
                 </button>
               )
             ) : !isWin && lastCombatMode === 'story' && gameState.day >= 7 ? (
@@ -1115,16 +1564,13 @@ export default function App() {
   }
 
   if (screen === 'chat') {
-    const contacts = gameState.contacts || { nadia: false, salsa: false };
-    const dayChats = NIGHT_CHATS[gameState.day] || NIGHT_CHATS[1];
+    const dayChats = activeNightChats[gameState.day] || activeNightChats[1];
 
     return (
       <PhoneChatModal
-        key={gameState.day}
+        key={`${activeChapter}-${gameState.day}`}
         day={gameState.day}
         dayChats={dayChats}
-        contacts={contacts}
-        affinity={gameState.affinity}
         onCompleteDay={handleCompleteDayChat}
       />
     );
@@ -1212,31 +1658,86 @@ export default function App() {
             >
               {currentEnding.isCanon ? (
                 <>
-                  Ini adalah <strong>True Ending (Canon) Chapter 1</strong> — perjalanan Brian, Nadia, dan Salsa berlanjut langsung ke <strong>Chapter 2 (Segera Hadir)</strong>!
+                  Ini adalah <strong>True Ending (Canon) Chapter 1</strong> — <em>Carry-Over Flag</em> tersimpan! Perjalanan Brian, Nadia, Salsa, dan Raka berlanjut langsung ke <strong>Chapter 2: Gema Gelanggang</strong>!
                 </>
               ) : (
                 <>
-                  Jalur alternatif terbuka! Capai <strong>True Ending Chapter 1</strong> (Affinity 50–79 + Menang) untuk jalur resmi menuju <strong>Chapter 2</strong>.
+                  {currentEnding.id === 'detention_bad'
+                    ? 'Jangan menyerah! Kamu bisa langsung mengulangi Duel Hari 7 melawan Raka Mahendra.'
+                    : 'Jalur Alternate Ending terbuka! Pilih "Maju Bersama Tim" pada Hari 7 & menangkan duel untuk membuka True Ending (Canon).'}
                 </>
               )}
             </p>
 
             <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-slate-950/70 p-3.5 text-left text-xs">
               <div>
-                <span className="text-slate-400">Affinity Nadia</span>
-                <p className="mt-0.5 text-base font-bold text-[#F43F5E]">
-                  {gameState.affinity.nadia} / 100
+                <span className="text-slate-400">Keputusan Gerbang Senja</span>
+                <p className="mt-0.5 text-sm font-bold text-amber-300">
+                  {gameState.storyFlags?.day7TeamMode === 'solo' ? 'Hadapi Sendirian (Solo)' : 'Maju Bersama Tim'}
                 </p>
               </div>
               <div>
-                <span className="text-slate-400">Affinity Salsa</span>
-                <p className="mt-0.5 text-base font-bold text-[#F43F5E]">
-                  {gameState.affinity.salsa} / 100
+                <span className="text-slate-400">Ending Terbuka</span>
+                <p className="mt-0.5 text-sm font-bold text-emerald-300">
+                  {(gameState.unlockedEndings || []).length} / 3 Chapter 1
                 </p>
               </div>
             </div>
 
+            {/* Layar Special Dedication & Muse (True Ending Trilogi Chapter 3) */}
+            {currentEnding.isTrilogyTrue && (
+              <div className="mt-4 rounded-2xl border border-pink-400/50 bg-gradient-to-r from-rose-950/70 via-amber-950/60 to-pink-950/70 p-4 text-center shadow-lg">
+                <p className="text-[10px] font-black tracking-[0.25em] text-pink-300 uppercase">
+                  ♥ Special Dedication &amp; Muse ♥
+                </p>
+                <p className="mt-1.5 text-base font-black text-amber-200">
+                  Diva Rahma Novitasari
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-200">
+                  Terima kasih sudah menjadi inspirasi terbaik di balik seluruh kisah Trilogi <em>After Bell: Heartbreak Parry</em>.
+                </p>
+                <p className="mt-2 text-[11px] font-bold text-amber-300/90">
+                  — Fahri Akbar Indratama (F4nzz)
+                </p>
+              </div>
+            )}
+
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+              {(currentEnding.id === 'detention_bad' ||
+                currentEnding.id === 'diskualifikasi_bad' ||
+                currentEnding.id === 'senja_tanpa_esok') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCombatKey((k) => k + 1);
+                    setScreen('combat');
+                  }}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 transition hover:bg-amber-400"
+                >
+                  <Swords className="h-4 w-4" />
+                  Ulangi Duel Hari 7
+                </button>
+              )}
+              {activeChapter === 1 && currentEnding.id !== 'detention_bad' && (
+                <button
+                  type="button"
+                  onClick={startChapter2}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:brightness-110"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  Lanjut ke Chapter 2: Gema Gelanggang
+                </button>
+              )}
+              {activeChapter === 2 && currentEnding.id !== 'diskualifikasi_bad' && (
+                <button
+                  type="button"
+                  onClick={startChapter3}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 via-amber-500 to-orange-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:brightness-110"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  Lanjut ke Chapter 3: Bel Terakhir
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleStartNew}
@@ -1269,9 +1770,9 @@ export default function App() {
         draggable={false}
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
       />
-      {/* Warm Sunset Vignette agar tombol menyatu alami */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14090F]/75 via-[#14090F]/20 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 sm:h-28 bg-gradient-to-t from-[#0D060A]/85 to-transparent" />
+      {/* Warm Sunset Vignette halus di sisi kiri agar Logo & Menu menyatu alami dengan latar gerbang */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#12080E]/82 via-[#12080E]/38 via-40% to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-gradient-to-t from-[#0D060A]/90 to-transparent" />
 
       {/* Partikel Bara Api Senja Melayang */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -1289,16 +1790,16 @@ export default function App() {
         ))}
       </div>
 
-      {/* Top Bar: Chapter 1, Fullscreen & Audio (Warm Glass) */}
+      {/* Top Bar: Trilogi Badge, Fullscreen, Audio & Settings */}
       <div className="relative z-20 flex w-full items-center justify-between gap-2">
-        <span className="rounded-full border border-amber-200/25 bg-[#1A0E14]/70 px-3 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-bold tracking-widest text-amber-200/95 uppercase backdrop-blur-md">
-          Chapter 1 • Gerbang Senja
+        <span className="font-display -skew-x-12 border-l-4 border-amber-400 bg-[#140A10]/75 px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold tracking-widest text-amber-200 uppercase shadow-lg backdrop-blur-md">
+          <span className="inline-block skew-x-12">Trilogi 2024 • SMA Nusantara Jaya</span>
         </span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="flex items-center gap-1 rounded-full border border-amber-200/25 bg-[#1A0E14]/70 px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/60 hover:bg-[#2A141E]/80"
+            className="flex items-center gap-1 rounded-full border border-amber-200/25 bg-[#140A10]/70 px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/60 hover:bg-[#2A141E]/85"
             title={isFullscreen ? 'Keluar Fullscreen' : 'Layar Penuh (Fullscreen)'}
           >
             {isFullscreen ? <Minimize2 className="h-3.5 w-3.5 text-amber-300" /> : <Maximize2 className="h-3.5 w-3.5 text-amber-300" />}
@@ -1307,7 +1808,7 @@ export default function App() {
           <button
             type="button"
             onClick={toggleMenuMute}
-            className="flex items-center gap-1.5 rounded-full border border-amber-200/25 bg-[#1A0E14]/70 px-3 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/60 hover:bg-[#2A141E]/80"
+            className="flex items-center gap-1.5 rounded-full border border-amber-200/25 bg-[#140A10]/70 px-3 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/60 hover:bg-[#2A141E]/85"
             title={muted ? 'Nyalakan Audio' : 'Matikan Audio'}
           >
             {muted ? <VolumeX className="h-3.5 w-3.5 text-slate-400" /> : <Volume2 className="h-3.5 w-3.5 text-amber-300" />}
@@ -1316,7 +1817,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowSettingsModal(true)}
-            className="flex items-center gap-1 rounded-full border border-amber-200/25 bg-[#1A0E14]/70 px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/60 hover:bg-[#2A141E]/80"
+            className="flex items-center gap-1 rounded-full border border-amber-200/25 bg-[#140A10]/70 px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/60 hover:bg-[#2A141E]/85"
             title="Pengaturan Aplikasi"
           >
             <Settings className="h-3.5 w-3.5 text-amber-300" />
@@ -1325,210 +1826,372 @@ export default function App() {
         </div>
       </div>
 
-      {/* Menu Ringkas & Menyatu Tepat di Bawah Logo Kiri (Landscape HP & Desktop) */}
-      <div className="relative z-10 my-auto flex w-full flex-1 items-end pb-1 sm:block sm:pb-0">
-        <div className="compact-landscape-menu mx-auto flex w-full max-w-[268px] flex-col gap-1.5 sm:absolute sm:left-[21%] sm:top-[50%] sm:-translate-x-1/2 sm:gap-2">
-          {hasSave ? (
-            <button
-              type="button"
-              onClick={handleContinue}
-              className="flex items-center justify-center gap-2 rounded-lg border border-amber-300/80 bg-gradient-to-r from-[#7C2D12]/90 via-[#9A3412]/90 to-[#7C2D12]/90 px-4 py-2.5 text-[13px] font-extrabold tracking-wide text-amber-50 shadow-[0_6px_22px_rgba(234,88,12,0.35)] backdrop-blur-md transition hover:scale-[1.02] hover:border-amber-200 hover:brightness-110 active:scale-[0.98]"
-            >
-              <Play className="h-3.5 w-3.5 fill-amber-200 text-amber-200" />
-              <span>Lanjutkan Ch.1 (Hari {gameState.day})</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleStartNew}
-              className="flex items-center justify-center gap-2 rounded-lg border border-amber-300/80 bg-gradient-to-r from-[#991B1B]/90 via-[#C2410C]/90 to-[#991B1B]/90 px-4 py-2.5 text-[13px] font-extrabold tracking-wide text-amber-50 shadow-[0_6px_22px_rgba(234,88,12,0.35)] backdrop-blur-md transition hover:scale-[1.02] hover:border-amber-200 hover:brightness-110 active:scale-[0.98]"
-            >
-              <Swords className="h-4 w-4 text-amber-200" />
-              <span>Mulai Chapter 1</span>
-            </button>
-          )}
+      {/* Hero Logo Anime + Menu Gaya Visual Novel (Menyatu Halus di Sisi Kiri, Tanpa Kotak Kaku) */}
+      <div className="relative z-10 my-auto flex w-full flex-1 items-center">
+        <div className="compact-landscape-menu flex w-full max-w-[330px] sm:max-w-[430px] flex-col gap-2 sm:pl-2 lg:pl-4">
+          {/* Tipografi Logo Anime Tajam & Terang */}
+          <div className="compact-landscape-logo mb-2 sm:mb-4 text-left">
+            <div className="mb-1.5 flex items-center gap-2">
+              <span className="h-[2px] w-7 bg-amber-400" />
+              <span className="font-display text-[10px] sm:text-xs font-bold tracking-[0.26em] text-amber-300 uppercase drop-shadow">
+                2D School Action-Romance
+              </span>
+            </div>
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-[54px] font-black italic tracking-tight leading-[0.95] uppercase">
+              <span className="anime-title-white block">AFTER BELL</span>
+              <span className="anime-title-gold mt-0.5 block text-2xl sm:text-4xl lg:text-[42px]">
+                HEARTBREAK PARRY
+              </span>
+            </h1>
+            <p className="mt-2 text-[11px] sm:text-xs font-medium tracking-wide text-amber-100/85 drop-shadow">
+              Gerbang Senja • Gema Gelanggang • Bel Terakhir
+            </p>
+          </div>
 
-          {hasSave && (
-            <button
-              type="button"
-              onClick={handleStartNew}
-              className="flex items-center justify-center gap-2 rounded-lg border border-amber-200/25 bg-[#1A0E14]/65 px-4 py-2 text-xs font-bold text-amber-100/95 backdrop-blur-md transition hover:border-amber-300/70 hover:bg-[#2C141E]/85 active:scale-[0.98]"
-            >
-              <RotateCcw className="h-3.5 w-3.5 text-orange-300" />
-              <span>Mulai Ulang Chapter 1</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              unlockAudio();
-              setShowPracticeModal(true);
-            }}
-            className="flex items-center justify-center gap-2 rounded-lg border border-amber-200/25 bg-[#1A0E14]/65 px-4 py-2 text-xs font-bold text-amber-100/95 backdrop-blur-md transition hover:border-amber-300/70 hover:bg-[#2C141E]/85 active:scale-[0.98]"
-          >
-            <Shield className="h-3.5 w-3.5 text-amber-300" />
-            <span>Arena Tantangan &amp; Rekor S</span>
-          </button>
-
-          {/* Baris Ringkas: Karakter, Dojo, Ending */}
-          <div className="mt-0.5 grid grid-cols-3 gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowProfiles(true)}
-              className="flex flex-col items-center justify-center gap-1 rounded-lg border border-amber-200/20 bg-[#1A0E14]/60 py-2 text-[10px] font-bold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/65 hover:bg-[#2C141E]/85"
-            >
-              <Users className="h-3.5 w-3.5 text-amber-300" />
-              <span>Karakter</span>
-            </button>
+          {/* Daftar Menu Slash Transparan (Menyatu ke Background) */}
+          <div className="flex w-full max-w-[300px] sm:max-w-[330px] flex-col gap-1.5 sm:gap-2">
+            {hasSave ? (
+              <button
+                type="button"
+                onClick={handleContinue}
+                className="menu-slash-primary font-display flex items-center justify-between px-4 py-2.5 sm:py-3 text-left text-sm sm:text-[15px] font-bold tracking-wider text-white uppercase backdrop-blur-sm active:scale-[0.98]"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Play className="h-4 w-4 fill-amber-200 text-amber-200" />
+                  <span>Lanjutkan Ch.{activeChapter} (Hari {gameState.day})</span>
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleStartNew}
+                className="menu-slash-primary font-display flex items-center justify-between px-4 py-2.5 sm:py-3 text-left text-sm sm:text-[15px] font-bold tracking-wider text-white uppercase backdrop-blur-sm active:scale-[0.98]"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Swords className="h-4 w-4 text-amber-200" />
+                  <span>Mulai Chapter 1</span>
+                </span>
+              </button>
+            )}
 
             <button
               type="button"
-              onClick={() => setShowShopModal(true)}
-              className="flex flex-col items-center justify-center gap-1 rounded-lg border border-amber-200/20 bg-[#1A0E14]/60 py-2 text-[10px] font-bold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/65 hover:bg-[#2C141E]/85"
+              onClick={() => {
+                unlockAudio();
+                setShowChapterModal(true);
+              }}
+              className="menu-slash-btn font-display flex items-center gap-2.5 px-4 py-2 sm:py-2.5 text-left text-xs sm:text-sm font-bold tracking-wider text-amber-100 uppercase backdrop-blur-sm active:scale-[0.98]"
             >
-              <ShoppingBag className="h-3.5 w-3.5 text-orange-300" />
-              <span>Dojo ({gameState.coins || 0})</span>
+              <Play className="h-3.5 w-3.5 text-amber-300" />
+              <span>Pilih Chapter (Trilogi 1–3)</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setShowEndings(true)}
-              className="flex flex-col items-center justify-center gap-1 rounded-lg border border-amber-200/20 bg-[#1A0E14]/60 py-2 text-[10px] font-bold text-amber-100/90 backdrop-blur-md transition hover:border-amber-300/65 hover:bg-[#2C141E]/85"
+              onClick={() => {
+                unlockAudio();
+                setSaveSlots(loadAllSaveSlots());
+                setSaveLoadModal({ open: true, mode: 'load' });
+              }}
+              className="menu-slash-btn font-display flex items-center gap-2.5 px-4 py-2 sm:py-2.5 text-left text-xs sm:text-sm font-bold tracking-wider text-amber-100 uppercase backdrop-blur-sm active:scale-[0.98]"
             >
-              <Award className="h-3.5 w-3.5 text-amber-300" />
-              <span>Galeri ({(gameState.unlockedEndings || []).length}/5)</span>
+              <FolderOpen className="h-3.5 w-3.5 text-sky-300" />
+              <span>Muat Progres (Load Save)</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                unlockAudio();
+                setShowPracticeModal(true);
+              }}
+              className="menu-slash-btn font-display flex items-center gap-2.5 px-4 py-2 sm:py-2.5 text-left text-xs sm:text-sm font-bold tracking-wider text-amber-100 uppercase backdrop-blur-sm active:scale-[0.98]"
+            >
+              <Shield className="h-3.5 w-3.5 text-amber-300" />
+              <span>Arena Tantangan &amp; Rekor S</span>
+            </button>
+
+            {/* Sub-Menu Ringkas Horizontal (Pill Transparan) */}
+            <div className="mt-1 flex items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => setShowProfiles(true)}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-amber-200/25 bg-[#140A10]/70 px-3 py-1.5 text-[11px] font-bold text-amber-100 backdrop-blur-md transition hover:border-amber-300 hover:bg-orange-950/80"
+              >
+                <Users className="h-3.5 w-3.5 text-amber-300" />
+                <span>Karakter</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowShopModal(true)}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-amber-200/25 bg-[#140A10]/70 px-3 py-1.5 text-[11px] font-bold text-amber-100 backdrop-blur-md transition hover:border-amber-300 hover:bg-orange-950/80"
+              >
+                <ShoppingBag className="h-3.5 w-3.5 text-orange-300" />
+                <span>Dojo ({gameState.coins || 0})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowEndings(true)}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-amber-200/25 bg-[#140A10]/70 px-3 py-1.5 text-[11px] font-bold text-amber-100 backdrop-blur-md transition hover:border-amber-300 hover:bg-orange-950/80"
+              >
+                <Award className="h-3.5 w-3.5 text-amber-300" />
+                <span>Galeri ({(gameState.unlockedEndings || []).length}/12)</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Footer Info Minimalis */}
-      <div className="compact-landscape-hide relative z-20 flex w-full items-center justify-between text-[11px] font-semibold text-amber-100/70">
-        <span>v1.0.0-PROD</span>
-        <span className="hidden sm:inline">[A] Strike • [S / Spasi] Parry • [D] Dodge • [1/2/3] Item</span>
+      {/* Footer Info Minimalis + Trigger Rahasia Admin (Ketuk 5x) */}
+      <div className="compact-landscape-hide relative z-20 flex w-full items-center justify-between text-[11px] font-semibold text-amber-100/75">
+        <button
+          type="button"
+          onClick={handleVersionTap}
+          className="font-display cursor-default tracking-wider hover:text-amber-200"
+          title="v2.0 • Trilogi 2024"
+        >
+          v2.0 • TRILOGI 2024 EDITION
+        </button>
+        <span className="hidden sm:inline">[A] Strike • [S / Spasi] Parry • [D] Dodge • [Q] Skill • [W] Tag-Team</span>
       </div>
 
-      {/* Modal Profil & Biografi Karakter */}
-      {showProfiles && (() => {
-        const activeChar =
-          CHARACTER_PROFILES.find((c) => c.id === selectedProfileId) || CHARACTER_PROFILES[0];
-        return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3 sm:p-4 backdrop-blur-sm">
-            <div className="relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#CBD5E1]/40 bg-slate-900 shadow-2xl">
-              {/* Header */}
-              <div className="flex shrink-0 items-center justify-between border-b border-slate-800 px-4 py-3 sm:px-6 sm:py-4">
-                <div>
-                  <h2 className="text-base sm:text-lg font-bold text-white">
-                    Profil &amp; Biografi Karakter
-                  </h2>
-                  <p className="text-[11px] sm:text-xs text-slate-400">
-                    SMA Nusantara Jaya &amp; SMK Taruna Karya — Chapter 1: Gerbang Senja
-                  </p>
-                </div>
+      {/* Floating Bar Admin Preview Before/After (Hanya muncul via ?admin=1 atau ketuk 5x versi) */}
+      {adminBarOpen && (
+        <div className="fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-amber-400/60 bg-[#120A14]/95 px-3 py-1.5 shadow-2xl backdrop-blur-md">
+          <span className="font-display hidden text-[10px] font-black tracking-wider text-amber-300 uppercase sm:inline">
+            ★ Preview:
+          </span>
+          <button
+            type="button"
+            onClick={() => switchPreviewMode('fresh')}
+            className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
+              previewMode === 'fresh'
+                ? 'bg-sky-500 text-slate-950'
+                : 'bg-white/10 text-slate-200 hover:bg-white/20'
+            }`}
+          >
+            Pemain Baru (Before)
+          </button>
+          <button
+            type="button"
+            onClick={() => switchPreviewMode('admin')}
+            className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
+              previewMode === 'admin'
+                ? 'bg-amber-400 text-slate-950'
+                : 'bg-white/10 text-slate-200 hover:bg-white/20'
+            }`}
+          >
+            Admin Unlock All (After)
+          </button>
+          <button
+            type="button"
+            onClick={() => switchPreviewMode('real')}
+            className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
+              previewMode === 'real'
+                ? 'bg-emerald-400 text-slate-950'
+                : 'bg-white/10 text-slate-200 hover:bg-white/20'
+            }`}
+          >
+            Save Asli
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (previewMode !== 'real') switchPreviewMode('real');
+              setAdminBarOpen(false);
+            }}
+            className="ml-1 rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+            title="Tutup Panel Admin Preview"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Modal Pilih Chapter — Trilogi 2024 (Wide 3-Kolom Cinematic Poster Cards) */}
+      {showChapterModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-6 backdrop-blur-md">
+          <div className="anime-modal-surface relative flex max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-amber-300/35 shadow-2xl">
+            <div className="h-[3px] w-full shrink-0 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500" />
+
+            {/* Header */}
+            <div className="flex shrink-0 items-center justify-between border-b border-amber-200/15 px-5 py-4 sm:px-8 sm:py-5">
+              <div>
+                <h2 className="font-display text-lg sm:text-2xl font-black tracking-wider text-white uppercase">
+                  Pilih Chapter — Trilogi 2024
+                </h2>
+                <p className="mt-0.5 text-xs sm:text-sm text-amber-200/75">
+                  Carry-Over Flag, Skill Aktif Brian, &amp; Koleksi otomatis terbawa antar chapter
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowChapterModal(false)}
+                className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-amber-100 transition hover:border-amber-300/60 hover:bg-white/15"
+              >
+                <X className="h-4 w-4" />
+                <span className="hidden sm:inline">Tutup</span>
+              </button>
+            </div>
+
+            {/* Grid 3 Poster Chapter Besar & Berjarak */}
+            <div className="overflow-y-auto p-5 sm:p-8">
+              <div className="grid gap-5 sm:gap-6 md:grid-cols-3">
+                {/* CHAPTER 1 */}
                 <button
                   type="button"
-                  onClick={() => setShowProfiles(false)}
-                  className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+                  onClick={() => {
+                    setShowChapterModal(false);
+                    handleStartNew();
+                  }}
+                  className="group relative flex min-h-[290px] sm:min-h-[380px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-amber-400/55 bg-slate-950 p-5 sm:p-6 text-left shadow-xl transition duration-300 hover:-translate-y-1.5 hover:border-amber-300 hover:shadow-[0_18px_40px_rgba(245,158,11,0.28)]"
                 >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
+                  <img
+                    src="/assets/bg-title-screen.jpg"
+                    alt="Chapter 1: Gerbang Senja"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70 transition duration-500 group-hover:scale-110 group-hover:opacity-85"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D070C] via-[#0D070C]/65 via-55% to-black/25" />
 
-              {/* Tab Pemilih Karakter */}
-              <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-slate-800/80 bg-slate-950/60 px-4 py-2.5 sm:px-6">
-                {CHARACTER_PROFILES.map((char) => {
-                  const isActive = char.id === activeChar.id;
-                  return (
-                    <button
-                      key={char.id}
-                      type="button"
-                      onClick={() => setSelectedProfileId(char.id)}
-                      className={`shrink-0 rounded-xl border px-3 py-1.5 text-left transition ${
-                        isActive
-                          ? `${char.badgeColor} shadow-md`
-                          : 'border-slate-700/70 bg-slate-900/70 text-slate-300 hover:border-slate-500 hover:text-white'
-                      }`}
-                    >
-                      <div className="text-xs sm:text-sm font-bold leading-tight">{char.name}</div>
-                      <div className="text-[10px] opacity-80">{char.classGrade} • {char.school}</div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Konten Detail Biografi */}
-              <div className="overflow-y-auto p-4 sm:p-6">
-                <div className="grid gap-5 sm:grid-cols-[200px_1fr] md:grid-cols-[230px_1fr] items-start">
-                  {/* Kolom Kiri: Portrait & Kutipan */}
-                  <div className={`flex flex-col items-center rounded-xl border ${activeChar.accentBorder} bg-slate-950/70 p-4 text-center`}>
-                    <CharacterPortrait
-                      characterId={activeChar.id}
-                      expression={activeChar.defaultExpression || 'happy'}
-                      className="w-32 sm:w-40"
-                    />
-                    <h3 className="mt-3 text-base sm:text-lg font-extrabold text-white">
-                      {activeChar.name}
-                    </h3>
-                    <span className="text-[11px] text-slate-400">
-                      Panggilan: <strong className="text-slate-200">{activeChar.nickname}</strong>
+                  <div className="relative z-10 flex items-center justify-between">
+                    <span className="font-display rounded-md border border-amber-300/50 bg-black/65 px-2.5 py-1 text-[10px] font-black tracking-widest text-amber-300 uppercase backdrop-blur-sm">
+                      Chapter 01
                     </span>
-                    <span
-                      className={`mt-2 rounded-full border px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold ${activeChar.badgeColor}`}
-                    >
-                      {activeChar.role}
+                    <span className="rounded-full border border-emerald-400/50 bg-emerald-500/25 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-200 backdrop-blur-sm">
+                      Tersedia
                     </span>
                   </div>
 
-                  {/* Kolom Kanan: Biodata & Biografi Lengkap */}
-                  <div className="space-y-4">
-                    {/* Grid Biodata */}
-                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                      <div className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
-                        <div className="text-[10px] uppercase tracking-wider text-slate-400">Sekolah</div>
-                        <div className="mt-0.5 text-xs font-semibold text-white">{activeChar.school}</div>
-                      </div>
-                      <div className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
-                        <div className="text-[10px] uppercase tracking-wider text-slate-400">Kelas</div>
-                        <div className="mt-0.5 text-xs font-semibold text-white">{activeChar.classGrade}</div>
-                      </div>
-                      <div className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
-                        <div className="text-[10px] uppercase tracking-wider text-slate-400">Usia / Tinggi</div>
-                        <div className="mt-0.5 text-xs font-semibold text-white">
-                          {activeChar.age} • {activeChar.height}
-                        </div>
-                      </div>
-                      <div className="col-span-2 sm:col-span-3 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
-                        <div className="text-[10px] uppercase tracking-wider text-slate-400">Gaya Bertarung / Peran Arena</div>
-                        <div className="mt-0.5 text-xs font-semibold text-amber-300">{activeChar.fightingStyle}</div>
-                      </div>
-                      <div className="col-span-2 sm:col-span-3 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
-                        <div className="text-[10px] uppercase tracking-wider text-slate-400">Hobi &amp; Kebiasaan</div>
-                        <div className="mt-0.5 text-xs text-slate-200">{activeChar.hobby}</div>
-                      </div>
-                    </div>
-
-                    {/* Kutipan Khas */}
-                    <blockquote className="rounded-xl border-l-4 border-amber-400/80 bg-slate-950/80 px-3.5 py-2.5 text-xs italic leading-relaxed text-amber-100/95">
-                      {activeChar.quote}
-                    </blockquote>
-
-                    {/* Biografi */}
-                    <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-                      <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        Biografi Singkat
-                      </div>
-                      <p className="text-xs sm:text-[13px] leading-relaxed text-slate-200">
-                        {activeChar.bio}
+                  <div className="relative z-10 mt-auto space-y-2.5">
+                    <div>
+                      <p className="text-[11px] font-bold tracking-wider text-amber-300/90 uppercase">
+                        Januari – Februari 2024
                       </p>
+                      <h3 className="font-display mt-0.5 text-xl sm:text-2xl font-black text-white group-hover:text-amber-200">
+                        Gerbang Senja
+                      </h3>
+                    </div>
+                    <p className="text-xs sm:text-[13px] leading-relaxed text-slate-200/95">
+                      Panen Karya P5 &amp; Pentas Seni SMA Nusantara Jaya melawan teror Geng <strong>Taruna Hitam</strong> pimpinan <strong>Raka Mahendra</strong>.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-bold text-amber-100/90">
+                      <span className="rounded bg-black/60 px-2 py-0.5 border border-white/15">Kuda-Kuda Baja</span>
+                      <span className="rounded bg-black/60 px-2 py-0.5 border border-white/15">Sabetan Kilat</span>
+                      <span className="rounded bg-black/60 px-2 py-0.5 border border-white/15">3 Ending</span>
+                    </div>
+                    <div className="font-display mt-2 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 py-2.5 text-xs font-black tracking-wider text-slate-950 uppercase shadow-lg transition group-hover:brightness-110">
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      Mainkan Chapter 1
                     </div>
                   </div>
-                </div>
+                </button>
+
+                {/* CHAPTER 2 */}
+                <button
+                  type="button"
+                  onClick={startChapter2}
+                  className="group relative flex min-h-[290px] sm:min-h-[380px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-indigo-400/60 bg-slate-950 p-5 sm:p-6 text-left shadow-xl transition duration-300 hover:-translate-y-1.5 hover:border-sky-300 hover:shadow-[0_18px_40px_rgba(99,102,241,0.32)]"
+                >
+                  <img
+                    src="/assets/bg-ch2-banner.jpg"
+                    alt="Chapter 2: Gema Gelanggang"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-75 transition duration-500 group-hover:scale-110 group-hover:opacity-90"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0B18] via-[#0A0B18]/65 via-55% to-black/25" />
+
+                  <div className="relative z-10 flex items-center justify-between">
+                    <span className="font-display rounded-md border border-sky-300/50 bg-black/65 px-2.5 py-1 text-[10px] font-black tracking-widest text-sky-300 uppercase backdrop-blur-sm">
+                      Chapter 02
+                    </span>
+                    <span className="rounded-full border border-indigo-300/60 bg-indigo-500/30 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-100 backdrop-blur-sm">
+                      BARU ★
+                    </span>
+                  </div>
+
+                  <div className="relative z-10 mt-auto space-y-2.5">
+                    <div>
+                      <p className="text-[11px] font-bold tracking-wider text-sky-300 uppercase">
+                        April – Mei 2024
+                      </p>
+                      <h3 className="font-display mt-0.5 text-xl sm:text-2xl font-black text-white group-hover:text-sky-200">
+                        Gema Gelanggang
+                      </h3>
+                    </div>
+                    <p className="text-xs sm:text-[13px] leading-relaxed text-slate-200/95">
+                      Turnamen <strong>POPDA Kota 2024</strong> &amp; konspirasi taruhan gelap sindikat <strong>Rantai Malam</strong> pimpinan <strong>Bara Kusuma</strong>.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-bold text-sky-100/90">
+                      <span className="rounded bg-black/60 px-2 py-0.5 border border-white/15">Combo Parry</span>
+                      <span className="rounded bg-black/60 px-2 py-0.5 border border-white/15">Counter-Parry</span>
+                      <span className="rounded bg-black/60 px-2 py-0.5 border border-white/15">4 Ending</span>
+                    </div>
+                    <div className="font-display mt-2 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 py-2.5 text-xs font-black tracking-wider text-white uppercase shadow-lg transition group-hover:brightness-110">
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      Mainkan Chapter 2
+                    </div>
+                  </div>
+                </button>
+
+                {/* CHAPTER 3 */}
+                <button
+                  type="button"
+                  onClick={startChapter3}
+                  className="group relative flex min-h-[290px] sm:min-h-[380px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-rose-400/65 bg-slate-950 p-5 sm:p-6 text-left shadow-xl transition duration-300 hover:-translate-y-1.5 hover:border-amber-300 hover:shadow-[0_18px_40px_rgba(244,63,94,0.34)]"
+                >
+                  <img
+                    src="/assets/bg-ch3-banner.jpg"
+                    alt="Chapter 3: Bel Terakhir — Janji Nusantara"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-75 transition duration-500 group-hover:scale-110 group-hover:opacity-90"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14070B] via-[#14070B]/65 via-55% to-black/25" />
+
+                  <div className="relative z-10 flex items-center justify-between">
+                    <span className="font-display rounded-md border border-rose-300/50 bg-black/65 px-2.5 py-1 text-[10px] font-black tracking-widest text-rose-200 uppercase backdrop-blur-sm">
+                      Chapter 03
+                    </span>
+                    <span className="rounded-full border border-amber-300/60 bg-rose-600/40 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-200 backdrop-blur-sm">
+                      FINAL ★
+                    </span>
+                  </div>
+
+                  <div className="relative z-10 mt-auto space-y-2.5">
+                    <div>
+                      <p className="text-[11px] font-bold tracking-wider text-rose-300 uppercase">
+                        Juni 2024 • Pekan SAT &amp; Kelulusan
+                      </p>
+                      <h3 className="font-display mt-0.5 text-xl sm:text-2xl font-black text-white group-hover:text-amber-200">
+                        Bel Terakhir
+                      </h3>
+                    </div>
+                    <p className="text-xs sm:text-[13px] leading-relaxed text-slate-200/95">
+                      Puncak Trilogi melawan <strong>Aliansi Gerhana</strong> &amp; <strong>Damar Wijaya</strong> demi menepati <strong>Janji Nusantara</strong>.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-bold text-rose-100/90">
+                      <span className="rounded bg-black/60 px-2 py-0.5 border border-white/15">Triple Tag-Team</span>
+                      <span className="rounded bg-black/60 px-2 py-0.5 border border-white/15">Final Clash QTE</span>
+                      <span className="rounded bg-black/60 px-2 py-0.5 border border-white/15">5 Ending</span>
+                    </div>
+                    <div className="font-display mt-2 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500 py-2.5 text-xs font-black tracking-wider text-slate-950 uppercase shadow-lg transition group-hover:brightness-110">
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      Mainkan Chapter 3
+                    </div>
+                  </div>
+                </button>
               </div>
             </div>
           </div>
-        );
-      })()}
+        </div>
+      )}
+
+      {/* Modal Ensiklopedia / Codex Seluruh 37 Karakter (Terkunci / Siluet Hitam hingga ditemui) */}
+      {showProfiles && (
+        <CharacterCodexModal
+          unlockedCharacters={gameState.unlockedCharacters || ['brian']}
+          onClose={() => setShowProfiles(false)}
+        />
+      )}
 
       {/* Modal Ending Gallery & Medali */}
       {showEndings && (
@@ -1541,284 +2204,100 @@ export default function App() {
         />
       )}
 
-      {/* Modal Kantin & Dojo Silat */}
+      {/* Modal Kantin Mang Ujang & Dojo Kang Asep */}
       {showShopModal && (
         <CanteenShopModal
           coins={gameState.coins || 0}
           inventory={gameState.inventory || {}}
           skills={gameState.skills || {}}
-          canGiveGift={false}
-          giftLockReason="Hanya bisa diberikan di Story (1x/Hari)"
+          mangUjangTalks={gameState.easterEggs?.mangUjangTalks || 0}
+          coupleKeychain={Boolean(gameState.easterEggs?.coupleKeychain)}
+          onTalkMangUjang={handleTalkMangUjang}
           onBuyItem={handleBuyItem}
           onBuySkill={handleBuySkill}
           onClose={() => setShowShopModal(false)}
         />
       )}
 
-      {/* Modal Arena Tantangan, Endless Survival, & Papan Rekor All Rank S */}
+      {/* Modal Arena Tantangan, Boss Rush, Endless Survival, & Papan Rekor Trilogi */}
       {showPracticeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm">
-          <div className="relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#CBD5E1]/40 bg-slate-900 p-5 sm:p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
-              <div>
-                <h2 className="text-lg font-bold text-white">Arena Tantangan &amp; Papan Rekor</h2>
-                <p className="text-xs text-slate-400">
-                  Latihan, Boss Rush, Endless Survival, &amp; Misi All Rank S Hari 1–7
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowPracticeModal(false)}
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {/* Pilihan 4 Tingkat Kesulitan */}
-            {(() => {
-              const activeDiff = DIFFICULTY_LEVELS[gameState.difficulty] || DIFFICULTY_LEVELS.normal;
-              return (
-                <div className="mb-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-white">Tingkat Kesulitan Duel</p>
-                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold ${activeDiff.badgeClass}`}>
-                      {activeDiff.shortTag}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                    {Object.values(DIFFICULTY_LEVELS).map((lvl) => (
-                      <button
-                        key={lvl.id}
-                        type="button"
-                        onClick={() => handleChangeDifficulty(lvl.id)}
-                        className={`rounded-lg border py-1.5 text-[11px] font-bold transition ${
-                          gameState.difficulty === lvl.id
-                            ? lvl.badgeClass
-                            : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        {lvl.label}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-[11px] leading-relaxed text-slate-400">{activeDiff.desc}</p>
-                </div>
-              );
-            })()}
-
-            {/* Tab Switcher */}
-            <div className="mb-4 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setPracticeTab('modes')}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition ${
-                  practiceTab === 'modes'
-                    ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                    : 'border-slate-700 bg-slate-950/60 text-slate-400 hover:text-white'
-                }`}
-              >
-                <Swords className="h-4 w-4" />
-                Mode Tantangan &amp; Survival
-              </button>
-              <button
-                type="button"
-                onClick={() => setPracticeTab('records')}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition ${
-                  practiceTab === 'records'
-                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                    : 'border-slate-700 bg-slate-950/60 text-slate-400 hover:text-white'
-                }`}
-              >
-                <Trophy className="h-4 w-4" />
-                Rekor Hari 1–7 ({[1, 2, 3, 4, 5, 6, 7].filter((d) => gameState.bestRanks?.[`d_${d}`] === 'S').length}/7 S)
-              </button>
-            </div>
-
-            {/* Pilih Partner Support */}
-            <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-              <span className="text-xs font-semibold text-slate-300">Partner Support:</span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPracticeConfig((p) => ({ ...p, partner: 'nadia' }))}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
-                    practiceConfig.partner === 'nadia'
-                      ? 'border-indigo-400 bg-indigo-500/25 text-indigo-100'
-                      : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Nadia (Slow-Mo)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPracticeConfig((p) => ({ ...p, partner: 'salsa' }))}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
-                    practiceConfig.partner === 'salsa'
-                      ? 'border-orange-400 bg-orange-500/25 text-orange-100'
-                      : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Salsa (Twin Jurus)
-                </button>
-              </div>
-            </div>
-
-            {practiceTab === 'modes' ? (
-              <>
-                {/* Grid Pilihan 5 Tipe Lawan */}
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {PRACTICE_OPPONENTS.map((opp) => (
-                    <button
-                      key={opp.id}
-                      type="button"
-                      onClick={() => {
-                        setBossRush({ active: false, stageIdx: 0, hp: null });
-                        setEndless({ active: false, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
-                        setStageReplayDay(null);
-                        setPracticeConfig((prev) => ({
-                          ...prev,
-                          day: opp.day,
-                          enemyName: opp.name,
-                        }));
-                        setShowPracticeModal(false);
-                        setIsPracticeMode(true);
-                        setCombatKey((k) => k + 1);
-                        setScreen('combat');
-                        showTransitionCard('MODE LATIHAN', `VS ${opp.name}`, opp.tag);
-                      }}
-                      className="group flex flex-col items-start rounded-xl border border-slate-700/80 bg-slate-950/75 p-4 text-left transition hover:border-amber-400/70 hover:bg-slate-900"
-                    >
-                      <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${opp.badge}`}>
-                        {opp.tag}
-                      </span>
-                      <h3 className="mt-2 text-sm font-extrabold text-white group-hover:text-amber-300">
-                        {opp.name}
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-400">{opp.desc}</p>
-                    </button>
-                  ))}
-                </div>
-
-                {/* Mode Boss Rush & Endless Survival */}
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowPracticeModal(false);
-                      setIsPracticeMode(false);
-                      setStageReplayDay(null);
-                      setEndless({ active: false, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
-                      setBossRush({ active: true, stageIdx: 0, hp: null });
-                      setCombatKey((k) => k + 1);
-                      setScreen('combat');
-                      showTransitionCard(
-                        `BOSS RUSH • RONDE 1/${PRACTICE_OPPONENTS.length}`,
-                        `VS ${PRACTICE_OPPONENTS[0].name}`,
-                        '5 Lawan Beruntun (termasuk Mini Boss) dengan 1 Bar HP!'
-                      );
-                    }}
-                    className="flex items-center justify-between gap-2 rounded-xl border-2 border-rose-500/70 bg-gradient-to-r from-rose-950/90 via-purple-950/90 to-slate-950 p-3.5 text-left transition hover:border-rose-400 hover:brightness-110"
-                  >
-                    <div>
-                      <p className="text-[10px] font-black tracking-wider text-rose-300 uppercase">
-                        Rekor: {gameState.bossRushBest || 0}/{PRACTICE_OPPONENTS.length} Ronde
-                      </p>
-                      <h3 className="mt-0.5 text-sm font-black text-white">BOSS RUSH (5 Ronde)</h3>
-                      <p className="mt-0.5 text-[11px] text-slate-300">
-                        Brawler → Striker → Mini Boss → Algojo → Raka!
-                      </p>
-                    </div>
-                    <Flame className="h-6 w-6 shrink-0 text-orange-400" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowPracticeModal(false);
-                      setIsPracticeMode(false);
-                      setStageReplayDay(null);
-                      setBossRush({ active: false, stageIdx: 0, hp: null });
-                      setEndless({ active: true, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
-                      setCombatKey((k) => k + 1);
-                      setScreen('combat');
-                      showTransitionCard(
-                        'ENDLESS SURVIVAL • WAVE 1',
-                        `VS ${PRACTICE_OPPONENTS[0].name}`,
-                        'Bertahan selama mungkin! +18 HP & +20 Koin/Wave'
-                      );
-                    }}
-                    className="flex items-center justify-between gap-2 rounded-xl border-2 border-amber-400/70 bg-gradient-to-r from-amber-950/90 via-orange-950/85 to-slate-950 p-3.5 text-left transition hover:border-amber-300 hover:brightness-110"
-                  >
-                    <div>
-                      <p className="text-[10px] font-black tracking-wider text-amber-300 uppercase">
-                        High Score: {gameState.endlessBest || 0} Wave
-                      </p>
-                      <h3 className="mt-0.5 text-sm font-black text-white">ENDLESS SURVIVAL</h3>
-                      <p className="mt-0.5 text-[11px] text-slate-300">
-                        Gelombang tanpa batas (+18 HP tiap Wave)!
-                      </p>
-                    </div>
-                    <Trophy className="h-6 w-6 shrink-0 text-amber-300" />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="space-y-2">
-                {[1, 2, 3, 4, 5, 6, 7].map((dayNum) => {
-                  const enc = DAY_COMBAT_ENCOUNTERS[dayNum];
-                  const rank = gameState.bestRanks?.[`d_${dayNum}`] || null;
-                  return (
-                    <div
-                      key={dayNum}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/75 px-3.5 py-2.5"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-bold tracking-wider text-orange-400 uppercase">
-                          Hari {dayNum} • {DAY_TITLES[dayNum]}
-                        </p>
-                        <p className="truncate text-xs font-bold text-white">{enc.enemyName}</p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2.5">
-                        <span
-                          className={`flex h-8 w-8 items-center justify-center rounded-lg border text-sm font-black ${
-                            rank === 'S'
-                              ? 'border-amber-300 bg-amber-500/25 text-amber-200 shadow-[0_0_10px_rgba(251,191,36,0.45)]'
-                              : rank
-                              ? 'border-slate-600 bg-slate-800 text-slate-200'
-                              : 'border-slate-800 bg-slate-900 text-slate-600'
-                          }`}
-                        >
-                          {rank || '—'}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowPracticeModal(false);
-                            setIsPracticeMode(false);
-                            setBossRush({ active: false, stageIdx: 0, hp: null });
-                            setEndless({ active: false, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
-                            setStageReplayDay(dayNum);
-                            setCombatKey((k) => k + 1);
-                            setScreen('combat');
-                            showTransitionCard(
-                              `REKOR HARI ${dayNum}`,
-                              `VS ${enc.enemyName}`,
-                              'Incar Rank S untuk Medali Master Gerbang Senja!'
-                            );
-                          }}
-                          className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-emerald-400"
-                        >
-                          Tantang
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
+        <ChallengeArenaModal
+          difficulty={gameState.difficulty || 'normal'}
+          bestRanks={gameState.bestRanks || {}}
+          unlockedEndings={gameState.unlockedEndings || []}
+          defeatedEnemies={gameState.defeatedEnemies || []}
+          bossRushBest={gameState.bossRushBest || 0}
+          endlessBest={gameState.endlessBest || 0}
+          bossRushTotal={BOSS_RUSH_ROSTER.length}
+          selectedPartner={practiceConfig.partner}
+          selectedSkill={practiceConfig.skillId || 'kuda_kuda_baja'}
+          onChangeDifficulty={handleChangeDifficulty}
+          onChangePartner={(partner) => setPracticeConfig((p) => ({ ...p, partner }))}
+          onChangeSkill={(skillId) => setPracticeConfig((p) => ({ ...p, skillId }))}
+          onStartPractice={(opp) => {
+            setBossRush({ active: false, stageIdx: 0, hp: null });
+            setEndless({ active: false, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
+            setStageReplayDay(null);
+            setPracticeConfig((prev) => ({
+              ...prev,
+              chapter: opp.chapter,
+              day: opp.day,
+              enemyName: opp.name,
+              hasCounterParry: Boolean(opp.hasCounterParry),
+              isTrioSubBoss: Boolean(opp.isTrioSubBoss),
+              hasFinalClash: Boolean(opp.hasFinalClash),
+            }));
+            setShowPracticeModal(false);
+            setIsPracticeMode(true);
+            setCombatKey((k) => k + 1);
+            setScreen('combat');
+            showTransitionCard(`LATIHAN CH.${opp.chapter}`, `VS ${opp.name}`, opp.tag);
+          }}
+          onStartBossRush={() => {
+            setShowPracticeModal(false);
+            setIsPracticeMode(false);
+            setStageReplayDay(null);
+            setEndless({ active: false, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
+            setBossRush({ active: true, stageIdx: 0, hp: null });
+            setCombatKey((k) => k + 1);
+            setScreen('combat');
+            showTransitionCard(
+              `BOSS RUSH (MASTER SILAT) • RONDE 1/${BOSS_RUSH_ROSTER.length}`,
+              `VS ${BOSS_RUSH_ROSTER[0].name}`,
+              '6 Mini Boss & Boss Trilogi Beruntun dengan 1 Bar HP!'
+            );
+          }}
+          onStartEndless={() => {
+            setShowPracticeModal(false);
+            setIsPracticeMode(false);
+            setStageReplayDay(null);
+            setBossRush({ active: false, stageIdx: 0, hp: null });
+            setEndless({ active: true, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
+            setCombatKey((k) => k + 1);
+            setScreen('combat');
+            showTransitionCard(
+              'ENDLESS SURVIVAL • WAVE 1',
+              `VS ${PRACTICE_OPPONENTS[0].name}`,
+              'Bertahan selama mungkin! +18 HP & +20 Koin/Wave'
+            );
+          }}
+          onStartStageReplay={(ch, dayNum, enc) => {
+            setShowPracticeModal(false);
+            setIsPracticeMode(false);
+            setBossRush({ active: false, stageIdx: 0, hp: null });
+            setEndless({ active: false, wave: 1, hp: null, cleared: 0, coinsEarned: 0 });
+            setStageReplayChapter(ch);
+            setStageReplayDay(dayNum);
+            setCombatKey((k) => k + 1);
+            setScreen('combat');
+            showTransitionCard(
+              `REKOR CH.${ch} • HARI ${dayNum}`,
+              `VS ${enc.enemyName}`,
+              'Incar Rank S untuk melengkapi Papan Rekor Trilogi!'
+            );
+          }}
+          onClose={() => setShowPracticeModal(false)}
+        />
       )}
 
       {renderGlobalOverlays()}

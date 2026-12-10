@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Dumbbell, FastForward, Heart, History, Home, Settings, ShoppingBag, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import { ChevronRight, Dumbbell, FastForward, History, Home, Save, Settings, ShoppingBag, Sparkles, Volume2, VolumeX, X, Zap } from 'lucide-react';
 import CharacterPortrait from './CharacterPortrait';
 import StageBackground from './StageBackground';
 import { getMuted, playSchoolBell, playTypeBlip, setMuted } from '../utils/soundSynth';
@@ -8,9 +8,21 @@ import { getMuted, playSchoolBell, playTypeBlip, setMuted } from '../utils/sound
  * Layar Visual Novel dengan tata letak simetris, kotak dialog transparan gelap,
  * efek teks mengetik, bar Affinity, dan pilihan dialog.
  */
+const INDOOR_SCENES = new Set([
+  'home_morning',
+  'classroom',
+  'library',
+  'canteen',
+  'dojo',
+  'uks',
+  'archive_room',
+  'hallway',
+]);
+
 export default function VisualNovelStage({
   node,
-  affinity,
+  activeSkillLabel = 'Kuda-Kuda Baja',
+  dailyBuffLabel = null,
   coins = 0,
   prepDone = false,
   textSpeedMs = 20,
@@ -19,6 +31,7 @@ export default function VisualNovelStage({
   onSelectChoice,
   onOpenShop,
   onOpenPrep,
+  onOpenSaveLoad,
   onOpenSettings,
   onSkip,
   onBackToMenu,
@@ -139,38 +152,57 @@ export default function VisualNovelStage({
 
   const characters = node.characters || [];
   const isSingleChar = characters.length === 1;
+  const isCh3 = String(node.dayLabel || '').includes('Chapter 3');
+  const isCh2 = String(node.dayLabel || '').includes('Chapter 2');
+  const chapterAccentLine = isCh3
+    ? 'from-rose-500 via-amber-400 to-red-600'
+    : isCh2
+    ? 'from-sky-400 via-indigo-500 to-rose-500'
+    : 'from-amber-400 via-orange-500 to-rose-500';
+  const chapterBorderAccent = isCh3
+    ? 'border-rose-400/50 hover:border-amber-300/80'
+    : isCh2
+    ? 'border-indigo-400/50 hover:border-sky-300/80'
+    : 'border-amber-300/45 hover:border-amber-200/80';
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden select-none">
       {/* Latar Belakang Adegan */}
       <StageBackground scene={node.scene} hasCharacters={characters.length > 0} />
 
-      {/* Top HUD (Responsif: 1 baris super ringkas di HP Landscape & Desktop) */}
+      {/* Top HUD (Warm Anime Glass • Responsif HP Landscape & Desktop) */}
       <header className="compact-landscape-hud relative z-20 mx-auto flex w-full max-w-5xl flex-col gap-1.5 px-2.5 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:pt-2.5">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3 rounded-xl border border-slate-300/20 bg-slate-950/80 px-2.5 py-1.5 sm:px-3 sm:py-2 backdrop-blur-md">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3 rounded-xl border border-amber-200/20 bg-[#160E18]/85 px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-lg backdrop-blur-md">
           <button
             type="button"
             onClick={onBackToMenu}
-            className="flex shrink-0 items-center gap-1 rounded-lg border border-slate-600/60 bg-slate-900/90 px-2 py-1 text-xs font-medium text-slate-200 transition hover:bg-slate-800 sm:px-2.5 sm:py-1.5"
+            className="flex shrink-0 items-center gap-1 rounded-lg border border-amber-200/25 bg-[#241526]/90 px-2 py-1 text-xs font-semibold text-amber-100 transition hover:border-amber-300/60 hover:bg-[#311B33] sm:px-2.5 sm:py-1.5"
             title="Kembali ke Menu Utama"
           >
-            <Home className="h-3.5 w-3.5" />
+            <Home className="h-3.5 w-3.5 text-amber-300" />
             <span className="hidden sm:inline">Menu</span>
           </button>
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-[10px] sm:text-[11px] font-bold tracking-wider text-orange-400 uppercase">
-              Ch.1 • {node.dayLabel}
+            <p className="font-display truncate text-[10px] sm:text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+              {String(node.dayLabel || '').startsWith('Chapter') ? node.dayLabel : `Ch. 1 • ${node.dayLabel}`}
             </p>
-            <p className="truncate text-[11px] sm:text-xs font-medium text-slate-200">{node.phaseLabel}</p>
+            <p className="truncate text-[11px] sm:text-xs font-medium text-amber-50/90">{node.phaseLabel}</p>
           </div>
         </div>
 
-        {/* Bar Affinity Nadia & Salsa + Akses Cepat Persiapan/Dojo + Log/Mute/Skip */}
-        <div className="flex items-center justify-between gap-1 sm:justify-end sm:gap-2 rounded-xl border border-slate-300/20 bg-slate-950/80 px-2.5 py-1.5 sm:px-3 sm:py-2 backdrop-blur-md">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <AffinityBadge name="Nadia" value={affinity.nadia} />
-            <div className="h-3.5 w-px bg-slate-700" />
-            <AffinityBadge name="Salsa" value={affinity.salsa} />
+        {/* Skill Aktif Brian + Buff Harian + Akses Cepat Persiapan/Kantin + Log/Mute/Skip */}
+        <div className="flex items-center justify-between gap-1 sm:justify-end sm:gap-2 rounded-xl border border-amber-200/20 bg-[#160E18]/85 px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-lg backdrop-blur-md">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="flex items-center gap-1 rounded-lg border border-sky-400/40 bg-sky-500/15 px-2 py-0.5 text-[10px] sm:text-[11px] font-bold text-sky-200 truncate">
+              <Zap className="h-3 w-3 shrink-0 text-amber-300" />
+              <span className="truncate">{activeSkillLabel}</span>
+            </span>
+            {dailyBuffLabel && (
+              <span className="hidden md:inline-flex items-center gap-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-200 truncate max-w-[180px]">
+                <Sparkles className="h-3 w-3 shrink-0" />
+                <span className="truncate">{dailyBuffLabel}</span>
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-1 sm:gap-1.5">
             {onOpenPrep && (
@@ -198,6 +230,17 @@ export default function VisualNovelStage({
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
                 <span className="text-[10px] sm:text-[11px]">{coins}</span>
+              </button>
+            )}
+            {onOpenSaveLoad && (
+              <button
+                type="button"
+                onClick={onOpenSaveLoad}
+                className="flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2 py-1 text-[11px] font-bold text-emerald-200 transition hover:bg-emerald-500/30"
+                title="Simpan / Muat Progres (Save & Load)"
+              >
+                <Save className="h-3.5 w-3.5" />
+                <span className="hidden lg:inline">Save</span>
               </button>
             )}
             <button
@@ -250,7 +293,11 @@ export default function VisualNovelStage({
               <div className="absolute inset-x-4 bottom-6 h-40 sm:h-48 rounded-full bg-orange-400/20 blur-3xl" />
             )}
             <CharacterPortrait
-              characterId={characters[0].id}
+              characterId={
+                characters[0].id === 'brian' && INDOOR_SCENES.has(node.scene)
+                  ? 'brian_nobag'
+                  : characters[0].id
+              }
               expression={characters[0].expression}
               isActive={characters[0].active}
               isSpeaking={Boolean(characters[0].active && isTyping && node.speakerId === characters[0].id)}
@@ -273,7 +320,11 @@ export default function VisualNovelStage({
                   )}
                   {charData && (
                     <CharacterPortrait
-                      characterId={charData.id}
+                      characterId={
+                        charData.id === 'brian' && INDOOR_SCENES.has(node.scene)
+                          ? 'brian_nobag'
+                          : charData.id
+                      }
                       expression={charData.expression}
                       isActive={charData.active}
                       isSpeaking={Boolean(charData.active && isTyping && node.speakerId === charData.id)}
@@ -296,46 +347,46 @@ export default function VisualNovelStage({
                 key={idx}
                 type="button"
                 onClick={() => onSelectChoice(choice)}
-                className="group flex items-center justify-between rounded-xl border border-[#CBD5E1]/60 bg-slate-900/92 px-3 py-2 text-left text-xs font-medium text-slate-100 shadow-lg backdrop-blur-md transition hover:border-orange-400 hover:bg-slate-800 active:scale-[0.99] sm:px-4 sm:py-3 sm:text-sm"
+                className="group relative flex items-center justify-between overflow-hidden rounded-xl border border-amber-200/35 bg-[#160E18]/92 pl-4 pr-3.5 py-2.5 text-left text-xs font-semibold text-amber-50 shadow-xl backdrop-blur-md transition duration-200 hover:translate-x-1 hover:border-amber-300 hover:bg-[#241526]/95 active:scale-[0.99] sm:pl-5 sm:pr-4 sm:py-3 sm:text-sm"
               >
+                <span className={`pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b ${chapterAccentLine} opacity-80 transition group-hover:w-2 group-hover:opacity-100`} />
                 <span className="leading-snug">{choice.label}</span>
-                <Sparkles className="ml-2.5 h-4 w-4 shrink-0 text-orange-400 opacity-75 transition group-hover:opacity-100" />
+                <Sparkles className="ml-2.5 h-4 w-4 shrink-0 text-amber-300 opacity-75 transition group-hover:scale-110 group-hover:opacity-100" />
               </button>
             ))}
           </div>
         )}
 
-        {/* Kotak Dialog Transparan Gelap */}
+        {/* Kotak Dialog Anime Senja Modern */}
         <div
           onClick={handleDialogTap}
           role="button"
           tabIndex={0}
-          className="compact-landscape-dialog relative cursor-pointer overflow-hidden rounded-2xl border-2 border-[#CBD5E1]/75 p-3.5 sm:p-4 shadow-2xl backdrop-blur-md transition hover:border-white"
-          style={{ backgroundColor: 'rgba(15, 23, 42, 0.90)' }}
+          className={`vn-glass-panel compact-landscape-dialog relative cursor-pointer overflow-hidden rounded-2xl border p-3.5 sm:p-4 backdrop-blur-md transition ${chapterBorderAccent}`}
         >
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-sky-400/70 via-orange-400/80 to-rose-400/70" />
-          <div className="mb-1 sm:mb-1.5 flex items-center justify-between gap-2">
+          <div className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${chapterAccentLine}`} />
+          <div className="mb-1.5 sm:mb-2 flex items-center justify-between gap-2">
             <span
-              className={`inline-block rounded-lg border px-2.5 py-0.5 text-[11px] sm:px-3 sm:text-xs font-bold tracking-wide uppercase ${speakerBadgeColor}`}
+              className={`font-display inline-block -skew-x-12 border px-3 py-0.5 text-[11px] sm:px-3.5 sm:text-xs font-bold tracking-wider uppercase shadow-md ${speakerBadgeColor}`}
             >
-              {node.speaker}
+              <span className="inline-block skew-x-12">{node.speaker}</span>
             </span>
             {!node.choices && (
-              <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-medium text-slate-400">
+              <span className="font-display flex items-center gap-1 text-[10px] sm:text-[11px] font-bold tracking-wider text-amber-200/80 uppercase">
                 {isTyping
                   ? 'Ketuk cepat'
                   : node.triggerCombatDay
                   ? '⚔ Mulai Duel!'
-                  : 'Ketuk lanjut'}
-                {!isTyping && <ChevronRight className="h-3.5 w-3.5 animate-pulse text-orange-400" />}
+                  : 'Lanjut'}
+                {!isTyping && <ChevronRight className="h-3.5 w-3.5 animate-pulse text-amber-400" />}
               </span>
             )}
           </div>
 
-          <p className="compact-landscape-dialog-text min-h-[3rem] sm:min-h-[3.5rem] text-[13px] leading-relaxed text-slate-100 sm:text-base">
+          <p className="compact-landscape-dialog-text min-h-[3rem] sm:min-h-[3.5rem] text-[13px] font-medium leading-relaxed text-amber-50/95 sm:text-[15.5px]">
             {displayedText}
             {isTyping && (
-              <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-orange-400 align-middle" />
+              <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-amber-400 align-middle" />
             )}
           </p>
         </div>

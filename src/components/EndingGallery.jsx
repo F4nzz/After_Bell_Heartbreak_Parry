@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Award, Lock, Medal, Sparkles, Trophy, X, ZoomIn } from 'lucide-react';
 import { ENDINGS } from '../data/storyScript';
+import { CH2_ENDINGS } from '../data/chapter2Script';
+import { CH3_ENDINGS } from '../data/chapter3Script';
 
 export const ACHIEVEMENTS_LIST = [
   {
@@ -21,7 +23,7 @@ export const ACHIEVEMENTS_LIST = [
   {
     id: 'boss_rush_champ',
     title: 'Juara Boss Rush',
-    desc: 'Selesaikan seluruh 5 ronde Mode Boss Rush (hingga Raka).',
+    desc: 'Selesaikan seluruh 6 ronde Mode Boss Rush Trilogi (Master Silat).',
   },
   {
     id: 'ending_collector',
@@ -47,7 +49,11 @@ export default function EndingGallery({
 }) {
   const [tab, setTab] = useState('endings'); // 'endings' | 'achievements'
   const [previewEnding, setPreviewEnding] = useState(null);
-  const endingList = Object.values(ENDINGS);
+  const endingList = [
+    ...Object.values(ENDINGS),
+    ...Object.values(CH2_ENDINGS),
+    ...Object.values(CH3_ENDINGS),
+  ];
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -64,13 +70,13 @@ export default function EndingGallery({
   }, [previewEnding, onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-      <div className="relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#CBD5E1]/40 bg-slate-900 p-5 sm:p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+      <div className="anime-modal-surface relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-amber-300/35 p-5 sm:p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
             <h2 className="text-lg font-bold text-white">Galeri Ending &amp; Medali</h2>
             <p className="text-xs text-slate-400">
-              Ending: {unlockedEndings.length}/{endingList.length} • Medali: {achievements.length}/{ACHIEVEMENTS_LIST.length} • Boss Rush: {bossRushBest}/5 • Endless: {endlessBest}W
+              Ending: {unlockedEndings.length}/{endingList.length} • Medali: {achievements.length}/{ACHIEVEMENTS_LIST.length} • Boss Rush: {bossRushBest}/6 • Endless: {endlessBest}W
             </p>
           </div>
           <button

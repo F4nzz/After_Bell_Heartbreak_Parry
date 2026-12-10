@@ -35,17 +35,34 @@ const CINEMATIC_KO_HP_RATIO = 0.22; // Perfect Parry/Dodge saat HP musuh <= 22% 
  * - Outer (Hijau = Block / Merah = Dodge)
  * - Inner Gold (Emas = Perfect Parry / Perfect Dodge)
  */
-function getTimingZones(isHeavy, nadiaBuffActive, difficulty = 'normal') {
+import { BRIAN_ACTIVE_SKILLS } from '../utils/saveManager';
+
+function getTimingZones(isHeavy, nadiaBuffActive, difficulty = 'normal', bonusParryWindow = 0) {
+  let z;
   if (nadiaBuffActive) {
-    if (difficulty === 'story') return { outerStart: 0.50, outerEnd: 0.99, goldStart: 0.68, goldEnd: 0.96 };
-    if (difficulty === 'hard') return { outerStart: 0.58, outerEnd: 0.97, goldStart: 0.75, goldEnd: 0.92 };
-    if (difficulty === 'master') return { outerStart: 0.60, outerEnd: 0.96, goldStart: 0.77, goldEnd: 0.90 };
-    return { outerStart: 0.56, outerEnd: 0.98, goldStart: 0.74, goldEnd: 0.93 };
+    if (difficulty === 'story') z = { outerStart: 0.50, outerEnd: 0.99, goldStart: 0.68, goldEnd: 0.96 };
+    else if (difficulty === 'hard') z = { outerStart: 0.58, outerEnd: 0.97, goldStart: 0.75, goldEnd: 0.92 };
+    else if (difficulty === 'master') z = { outerStart: 0.60, outerEnd: 0.96, goldStart: 0.77, goldEnd: 0.90 };
+    else z = { outerStart: 0.56, outerEnd: 0.98, goldStart: 0.74, goldEnd: 0.93 };
+  } else if (difficulty === 'story') {
+    z = { outerStart: 0.54, outerEnd: 0.98, goldStart: 0.72, goldEnd: 0.94 };
+  } else if (difficulty === 'hard') {
+    z = { outerStart: 0.64, outerEnd: 0.96, goldStart: 0.79, goldEnd: 0.895 };
+  } else if (difficulty === 'master') {
+    z = { outerStart: 0.66, outerEnd: 0.95, goldStart: 0.805, goldEnd: 0.885 };
+  } else {
+    z = { outerStart: 0.62, outerEnd: 0.96, goldStart: 0.78, goldEnd: 0.90 };
   }
-  if (difficulty === 'story') return { outerStart: 0.54, outerEnd: 0.98, goldStart: 0.72, goldEnd: 0.94 };
-  if (difficulty === 'hard') return { outerStart: 0.64, outerEnd: 0.96, goldStart: 0.79, goldEnd: 0.895 };
-  if (difficulty === 'master') return { outerStart: 0.66, outerEnd: 0.95, goldStart: 0.805, goldEnd: 0.885 };
-  return { outerStart: 0.62, outerEnd: 0.96, goldStart: 0.78, goldEnd: 0.90 };
+  if (bonusParryWindow > 0) {
+    const expand = Math.min(0.06, bonusParryWindow * 0.18);
+    return {
+      outerStart: Math.max(0.46, z.outerStart - expand),
+      outerEnd: Math.min(0.99, z.outerEnd + expand * 0.4),
+      goldStart: Math.max(0.62, z.goldStart - expand),
+      goldEnd: Math.min(0.97, z.goldEnd + expand),
+    };
+  }
+  return z;
 }
 
 /**
@@ -164,14 +181,21 @@ export function getDailyChallenge(day = 1) {
  * Hit-Stop, Shockwave Ring, Afterimage Trail, dan Skill Support Nadia/Salsa.
  */
 export default function CombatCanvas({
+  chapter = 1,
   day = 1,
   enemyName = 'Brawler Taruna Hitam',
   affinity = { nadia: 15, salsa: 15 },
   preferredPartner = null,
-  supportMode = 'auto', // 'none' | 'nadia' | 'salsa' | 'auto'
+  supportMode = 'none', // 'none' | 'nadia' | 'salsa' | 'raka' | 'both' | 'raka_salsa' | 'triple'
   supportNote = null,
-  dailyBuff = { bonusHp: 0, bonusSupport: 0 },
+  hasCounterParry = false,
+  isTrioSubBoss = false,
+  hasFinalClash = false,
+  dailyBuff = { bonusHp: 0, bonusParryWindow: 0, bonusCounterDmg: 0, bonusSupport: 0 },
   skills = { parryHeal: false, heavyCounter: false, ironWill: false },
+  activeSkillId = 'kuda_kuda_baja',
+  unlockedActiveSkills = ['kuda_kuda_baja'],
+  coupleKeychain = false,
   initialInventory = { isotonic: 2, chalk: 1, flash: 1 },
   initialPlayerHp = null,
   stageBadge = null,
@@ -194,9 +218,15 @@ export default function CombatCanvas({
     telegraphSec: Math.max(0.52, +(baseCfg.telegraphSec * diffCfg.telegraphMult).toFixed(2)),
   };
   const challenge = getDailyChallenge(day);
-  const initialWaves = cfg.waves || [
-    { name: enemyName, maxHp: cfg.maxHp, maxPosture: cfg.maxPosture || 100, scale: cfg.scale },
-  ];
+  const initialWaves = isTrioSubBoss
+    ? [
+        { name: 'Kael — Trio Elit Gerhana (1/3)', maxHp: 175, maxPosture: 115, scale: 1.0 },
+        { name: 'Bima — Trio Elit Gerhana (2/3)', maxHp: 195, maxPosture: 125, scale: 1.08 },
+        { name: 'Zaki — Trio Elit Gerhana (3/3)', maxHp: 215, maxPosture: 135, scale: 1.14 },
+      ]
+    : cfg.waves || [
+        { name: enemyName, maxHp: cfg.maxHp, maxPosture: cfg.maxPosture || 100, scale: cfg.scale },
+      ];
   const firstWave = initialWaves[0];
   const maxPlayerHp = BASE_MAX_HP + (dailyBuff?.bonusHp || 0) + (skills?.ironWill ? 20 : 0);
   const startHp = initialPlayerHp !== null ? Math.min(maxPlayerHp, Math.max(1, initialPlayerHp)) : maxPlayerHp;
@@ -205,16 +235,46 @@ export default function CombatCanvas({
   const bgImgRef = useRef(null);
   const spritesRef = useRef({});
 
+  // Latar belakang arena dinamis sesuai Chapter & Hari agar konsisten dengan cerita
   useEffect(() => {
+    const ch2Bgs = {
+      1: '/assets/bg-station-alley.jpg',
+      2: '/assets/bg-sunset-gate.jpg',
+      3: '/assets/bg-gor-plaza.jpg',
+      4: '/assets/bg-sunset-gate.jpg',
+      5: '/assets/bg-gor-parking.jpg',
+      6: '/assets/bg-pasar-malam.jpg',
+      7: '/assets/bg-gor-corridor.jpg',
+    };
+    const ch3Bgs = {
+      1: '/assets/bg-sunset-gate.jpg',
+      2: '/assets/bg-border-bridge.jpg',
+      3: '/assets/bg-hallway.jpg',
+      4: '/assets/bg-taruna-yard.jpg',
+      5: '/assets/bg-flyover-dusk.jpg',
+      6: '/assets/bg-rooftop-night.jpg',
+      7: '/assets/bg-final-clash-field.jpg',
+    };
+    const bgSrc =
+      chapter === 3
+        ? ch3Bgs[day] || '/assets/bg-final-clash-field.jpg'
+        : chapter === 2
+        ? ch2Bgs[day] || '/assets/bg-gor-corridor.jpg'
+        : day === 1
+        ? '/assets/bg-sunset-gate-rain.jpg'
+        : '/assets/bg-sunset-gate.jpg';
+
     const img = new Image();
-    img.src = '/assets/bg-sunset-gate.jpg';
+    img.src = bgSrc;
     img.onload = () => {
       bgImgRef.current = img;
     };
-  }, []);
+  }, [chapter, day]);
 
-  // Preload 2D Anime Combat Sprites (Brian, Salsa, & Lawan saat ini)
+  // Preload 2D Anime Combat Sprites (Brian, Partner Tag-Team, & Lawan jika aset sudah tersedia)
   useEffect(() => {
+    // Tambahkan enemyKey di sini begitu sprite combat musuh (idle/windup/strike/hurt) sudah tersedia di public/assets/combat/
+    const AVAILABLE_ENEMY_COMBAT_SPRITES = new Set();
     const enemyKey = cfg.style === 'boss' ? 'raka' : cfg.style;
     const manifest = {
       'brian-idle': '/assets/combat/brian-idle.png',
@@ -224,14 +284,24 @@ export default function CombatCanvas({
       'brian-jurus': '/assets/combat/brian-jurus.png',
       'brian-finisher': '/assets/combat/brian-finisher.png',
       'brian-hurt': '/assets/combat/brian-hurt.png',
+      'nadia-shutter': '/assets/combat/nadia-shutter.png',
       'salsa-kick': '/assets/combat/salsa-kick.png',
-      'enemy-idle': `/assets/combat/${enemyKey}-idle.png`,
-      'enemy-windup': `/assets/combat/${enemyKey}-windup.png`,
-      'enemy-strike': `/assets/combat/${enemyKey}-strike.png`,
-      'enemy-hurt': `/assets/combat/${enemyKey}-hurt.png`,
+      'raka-ironfist': '/assets/combat/raka-ironfist.png',
     };
-    if (enemyKey === 'raka') {
-      manifest['enemy-enrage'] = '/assets/combat/raka-enrage.png';
+    if (AVAILABLE_ENEMY_COMBAT_SPRITES.has(enemyKey)) {
+      manifest['enemy-idle'] = `/assets/combat/${enemyKey}-idle.png`;
+      manifest['enemy-windup'] = `/assets/combat/${enemyKey}-windup.png`;
+      manifest['enemy-strike'] = `/assets/combat/${enemyKey}-strike.png`;
+      manifest['enemy-hurt'] = `/assets/combat/${enemyKey}-hurt.png`;
+      if (enemyKey === 'raka') {
+        manifest['enemy-enrage'] = '/assets/combat/raka-enrage.png';
+      }
+    } else {
+      delete spritesRef.current['enemy-idle'];
+      delete spritesRef.current['enemy-windup'];
+      delete spritesRef.current['enemy-strike'];
+      delete spritesRef.current['enemy-hurt'];
+      delete spritesRef.current['enemy-enrage'];
     }
 
     Object.entries(manifest).forEach(([key, src]) => {
@@ -245,15 +315,45 @@ export default function CombatCanvas({
 
   const hasSupport = supportMode !== 'none';
   const supportPartner =
-    supportMode === 'nadia'
+    supportMode === 'triple'
+      ? 'triple'
+      : supportMode === 'raka_salsa'
+      ? 'raka_salsa'
+      : supportMode === 'both'
+      ? 'both'
+      : supportMode === 'raka'
+      ? 'raka'
+      : supportMode === 'nadia'
       ? 'nadia'
       : supportMode === 'salsa'
       ? 'salsa'
-      : preferredPartner || (affinity.nadia > affinity.salsa ? 'nadia' : 'salsa');
-  const partnerName = supportPartner === 'nadia' ? 'Nadia' : 'Salsa';
+      : preferredPartner || 'salsa';
+  const partnerName =
+    supportPartner === 'triple'
+      ? 'TRIPLE TAG-TEAM'
+      : supportPartner === 'raka_salsa'
+      ? 'Raka & Salsa'
+      : supportPartner === 'both'
+      ? 'Nadia & Salsa'
+      : supportPartner === 'raka'
+      ? 'Raka'
+      : supportPartner === 'nadia'
+      ? 'Nadia'
+      : 'Salsa';
+
+  const [selectedSkillId, setSelectedSkillId] = useState(
+    unlockedActiveSkills.includes(activeSkillId) ? activeSkillId : unlockedActiveSkills[0] || 'kuda_kuda_baja'
+  );
+  const selectedSkillIdRef = useRef(selectedSkillId);
+  useEffect(() => {
+    selectedSkillIdRef.current = selectedSkillId;
+  }, [selectedSkillId]);
+  const activeSkillCfg = BRIAN_ACTIVE_SKILLS[selectedSkillId] || BRIAN_ACTIVE_SKILLS.kuda_kuda_baja;
 
   const [isPaused, setIsPaused] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(showTutorial);
+  const [finalClashActive, setFinalClashActive] = useState(false);
+  const finalClashDoneRef = useRef(false);
   const [muted, setLocalMuted] = useState(() => getMuted());
   const pausedRef = useRef(showTutorial || externalPaused);
   const finishTimerRef = useRef(null);
@@ -273,8 +373,8 @@ export default function CombatCanvas({
   }, []);
 
   useEffect(() => {
-    pausedRef.current = isPaused || isGuideOpen || externalPaused;
-  }, [isPaused, isGuideOpen, externalPaused]);
+    pausedRef.current = isPaused || isGuideOpen || externalPaused || finalClashActive;
+  }, [isPaused, isGuideOpen, externalPaused, finalClashActive]);
 
   useEffect(() => {
     if (simRef.current) simRef.current.reduceShake = reduceShake;
@@ -312,24 +412,31 @@ export default function CombatCanvas({
     bossPhase: 1,
     enraged: false,
     focusActive: false,
+    activeSkillCd: 0,
+    kudaBajaActive: false,
     feedback:
-      !hasSupport
-        ? `${supportNote || 'Duel Solo'}! Incar ZONA EMAS untuk Perfect Parry & Posture Break!`
-        : dailyBuff?.bonusHp > 0
-        ? `Stamina ekstra aktif (+${dailyBuff.bonusHp} Max HP)! Isi Kuda-Kuda musuh di zona EMAS!`
-        : dailyBuff?.bonusSupport > 0
-        ? `Analisis Support aktif (+${dailyBuff.bonusSupport}% Support)! Baca ritme musuh!`
-        : initialWaves.length > 1
-        ? `DUEL ${initialWaves.length} WAVE! Hancurkan Kuda-Kuda musuh untuk Jurus Pamungkas!`
-        : 'Incar ZONA EMAS untuk mengisi Kuda-Kuda musuh & buka Jurus Pamungkas!',
+      dailyBuff?.label
+        ? `Buff Harian: ${dailyBuff.label}! Tekan [Q] untuk Skill Aktif Brian!`
+        : !hasSupport
+        ? `${supportNote || 'Duel Solo'}! Tekan [Q] untuk Skill Aktif Brian & incar ZONA EMAS!`
+        : `⚡ TAG-TEAM! ${partnerName} siap membantu saat Gauge 100%!`,
     feedbackTone: 'neutral',
   });
 
   const simRef = useRef({
+    chapter,
     day,
+    hasCounterParry,
+    hasFinalClash,
+    comboParryStreak: 0,
+    overdriveTimer: 0,
     difficulty: diffCfg.id,
     cfg: { ...cfg, scale: firstWave.scale },
     skills,
+    dailyBuff,
+    coupleKeychain,
+    activeSkillCd: 0,
+    kudaBajaTimer: 0,
     waves: initialWaves,
     waveIndex: 0,
     playerHp: startHp,
@@ -372,9 +479,11 @@ export default function CombatCanvas({
     activeAttack: null, // { type: 'normal'|'heavy', isFeint, feintPaused, feintTimer, progress, telegraphSec, comboQueue: [] }
     sabitTimer: 12.0, // Jurus Tendangan Sabit Raka Fase 3 tiap 12 detik
 
-    // Support Skill Nadia & Salsa
+    // Support Skill Nadia, Salsa, & Raka
     nadiaBuffTimer: 0,
+    nadiaAnimTimer: 0,
     salsaAnimTimer: 0,
+    rakaAnimTimer: 0,
 
     // Juice & Polish
     hitStopTimer: 0,
@@ -608,6 +717,8 @@ export default function CombatCanvas({
       bossPhase: sim.bossPhase,
       enraged: sim.enraged,
       focusActive: sim.focusBuffTimer > 0,
+      activeSkillCd: Math.ceil(sim.activeSkillCd || 0),
+      kudaBajaActive: (sim.kudaBajaTimer || 0) > 0,
     }));
   };
 
@@ -790,7 +901,8 @@ export default function CombatCanvas({
     if (isCounter) {
       sim.guardHitsInRow = 0;
       const baseCounter = COUNTER_DMG + (sim.skills?.heavyCounter ? 8 : 0);
-      const dmg = isFocused ? Math.round(baseCounter * 1.5) : baseCounter;
+      const buffMult = 1 + (sim.dailyBuff?.bonusCounterDmg || 0);
+      const dmg = Math.round(baseCounter * buffMult * (isFocused ? 1.5 : 1));
       sim.enemyHp = Math.max(0, sim.enemyHp - dmg);
       sim.enemyState = 'hurt';
       sim.enemyTimer = 0.22;
@@ -838,8 +950,21 @@ export default function CombatCanvas({
 
       if (sim.guardHitsInRow >= 2 && !sim.activeAttack && !sim.postureBroken) {
         sim.guardHitsInRow = 0;
-        queueNextAttack(sim, 'normal', false, 0.58);
-        pushFeedback('AWAS! Musuh membalas spam pukulan dengan Serangan Kilat!', 'red');
+        if (sim.hasCounterParry) {
+          // Mekanik Chapter 2+: Enemy Counter-Parry!
+          sim.flashColor = '#A855F7';
+          sim.flashAlpha = 0.28;
+          sim.shakeTimer = 0.14;
+          sim.shakeIntensity = 5;
+          playParryClang();
+          spawnParticles(540, 200, '#A855F7', 20);
+          spawnFloatingText(530, 120, '⚡ ENEMY COUNTER-PARRY!', '#C084FC', 1.25);
+          queueNextAttack(sim, 'normal', false, 0.50);
+          pushFeedback('AWAS! Lawan melakukan COUNTER-PARRY! Tangkis serangan kilatnya!', 'red');
+        } else {
+          queueNextAttack(sim, 'normal', false, 0.58);
+          pushFeedback('AWAS! Musuh membalas spam pukulan dengan Serangan Kilat!', 'red');
+        }
       } else if (!sim.postureBroken) {
         pushFeedback(`Ditahan GUARD musuh (-${gDmg} HP). Hati-hati serangan balik!`, 'amber');
       }
@@ -860,15 +985,21 @@ export default function CombatCanvas({
     sim.combo += 1;
     sim.maxCombo = Math.max(sim.maxCombo, sim.combo);
     sim.perfectParries += 1;
-    sim.supportCharge = Math.min(100, sim.supportCharge + 15);
+    const tagGain = sim.coupleKeychain ? 18 : 15;
+    sim.supportCharge = Math.min(100, sim.supportCharge + tagGain);
     if (sim.skills?.parryHeal) {
       sim.playerHp = Math.min(sim.maxPlayerHp, sim.playerHp + 6);
       spawnFloatingText(220, 145, '+6 HP', '#34D399', 0.95);
     }
 
-    // Opsi A: Cinematic KO Finisher jika Wave terakhir & HP musuh kritis <= 22%
+    // Opsi A: Cinematic KO / Final Clash QTE (Ch. 3 Damar Wijaya) jika Wave terakhir & HP musuh kritis <= 22%
     const isFinalWave = sim.waveIndex + 1 >= sim.waves.length;
     if (isFinalWave && sim.enemyHp / sim.maxEnemyHp <= CINEMATIC_KO_HP_RATIO) {
+      if (sim.hasFinalClash && !finalClashDoneRef.current) {
+        finalClashDoneRef.current = true;
+        setFinalClashActive(true);
+        return;
+      }
       triggerCinematicKo(sim, 'PERFECT PARRY FINISH');
       return;
     }
@@ -880,15 +1011,50 @@ export default function CombatCanvas({
     sim.hitStopTimer = HIT_STOP_SEC;
     sim.shakeTimer = 0.15;
     sim.shakeIntensity = 6;
-    sim.flashColor = '#FACC15';
+    sim.flashColor = sim.coupleKeychain ? '#F472B6' : '#FACC15';
     sim.flashAlpha = 0.28;
     playParryClang();
-    spawnParticles(420, 205, '#FACC15', 26);
+    spawnParticles(420, 205, '#FACC15', 22);
+    if (sim.coupleKeychain) {
+      spawnParticles(420, 205, '#F472B6', 14);
+      spawnShockwave(410, 205, '#F472B6');
+    }
     spawnShockwave(410, 205, '#FDE047');
-    spawnFloatingText(400, 122, 'PERFECT PARRY!', '#FDE047', 1.38);
+    spawnFloatingText(400, 122, sim.coupleKeychain ? '★ PERFECT PARRY! ♥' : 'PERFECT PARRY!', '#FDE047', 1.38);
 
     const broke = addEnemyPosture(sim, 38);
-    if (!broke) {
+    // Mekanik Chapter 3: Tangkisan Nusantara (Parry Overdrive) -> auto counter burst setiap Perfect Parry!
+    if (sim.overdriveTimer > 0 && !sim.finished) {
+      const ovDmg = Math.round(28 * (1 + (sim.dailyBuff?.bonusCounterDmg || 0)));
+      sim.enemyHp = Math.max(0, sim.enemyHp - ovDmg);
+      playCounterCrit();
+      spawnParticles(550, 200, '#F43F5E', 24);
+      spawnFloatingText(480, 95, `★ OVERDRIVE -${ovDmg}!`, '#FDA4AF', 1.4);
+      addEnemyPosture(sim, 24);
+      pushFeedback(`★ TANGKISAN NUSANTARA! Pukulan balik otomatis (-${ovDmg} DMG + 24 Posture)!`, 'amber');
+      checkPhaseTransitions(sim);
+      if (sim.enemyHp <= 0 && !sim.finished) {
+        handleEnemyDefeated(sim);
+        return;
+      }
+    }
+    // Mekanik Chapter 2+: Combo Parry (3x Gold Perfect Parry beruntun -> Instant Counter!)
+    sim.comboParryStreak = (sim.comboParryStreak || 0) + 1;
+    if (sim.chapter >= 2 && sim.comboParryStreak >= 3 && !sim.finished) {
+      sim.comboParryStreak = 0;
+      const comboDmg = Math.round(25 * (1 + (sim.dailyBuff?.bonusCounterDmg || 0)));
+      sim.enemyHp = Math.max(0, sim.enemyHp - comboDmg);
+      playCounterCrit();
+      spawnParticles(545, 195, '#38BDF8', 24);
+      spawnFloatingText(480, 100, `⚡ COMBO PARRY! -${comboDmg}`, '#38BDF8', 1.35);
+      addEnemyPosture(sim, 25);
+      pushFeedback(`⚡ COMBO PARRY 3x! Instant Counter otomatis (-${comboDmg} DMG + 25 Posture)!`, 'sky');
+      checkPhaseTransitions(sim);
+      if (sim.enemyHp <= 0 && !sim.finished) {
+        handleEnemyDefeated(sim);
+        return;
+      }
+    } else if (!broke) {
       pushFeedback('PERFECT PARRY (EMAS)! Celah singkat + Kuda-Kuda musuh terisi!', 'amber');
     }
     syncHud();
@@ -899,7 +1065,8 @@ export default function CombatCanvas({
     if (!atk) return;
     atk.resolved = true;
     const baseDmg = sim.cfg.damage;
-    const chipDmg = Math.max(3, Math.round(baseDmg * BLOCK_CHIP_RATIO));
+    const rawChip = Math.max(3, Math.round(baseDmg * BLOCK_CHIP_RATIO));
+    const chipDmg = sim.kudaBajaTimer > 0 ? Math.max(1, Math.round(rawChip * 0.5)) : rawChip;
 
     sim.enemyState = 'strike';
     sim.enemyTimer = 0.26;
@@ -944,7 +1111,8 @@ export default function CombatCanvas({
 
     const atk = sim.activeAttack;
     if (atk && !atk.resolved && atk.type === 'normal') {
-      const zones = getTimingZones(false, sim.nadiaBuffTimer > 0, sim.difficulty);
+      const parryBonus = (sim.dailyBuff?.bonusParryWindow || 0) + (sim.kudaBajaTimer > 0 ? 0.12 : 0);
+      const zones = getTimingZones(false, sim.nadiaBuffTimer > 0, sim.difficulty, parryBonus);
       if (atk.progress >= zones.goldStart && atk.progress <= zones.goldEnd) {
         resolvePerfectParry(sim);
         return;
@@ -1046,8 +1214,95 @@ export default function CombatCanvas({
     sim.supportCharge = 0;
     playSupportChime();
 
-    if (supportPartner === 'nadia') {
+    // Triple Tag-Team (Ch. 3 Damar Wijaya): Fase 1 Nadia -> Fase 2 Salsa -> Fase 3 Raka
+    const resolvedSupport =
+      supportPartner === 'triple'
+        ? sim.bossPhase === 1
+          ? 'nadia'
+          : sim.bossPhase === 2
+          ? 'salsa'
+          : 'raka'
+        : supportPartner;
+
+    if (resolvedSupport === 'raka_salsa') {
+      // Raka & Salsa Gabungan: Iron Fist + Twin Jurus (-52 DMG, +45 Posture, +20 HP, Stun 2s)
+      sim.salsaAnimTimer = 0.55;
+      sim.rakaAnimTimer = 0.6;
+      sim.playerHp = Math.min(sim.maxPlayerHp, sim.playerHp + 20);
+      sim.enemyHp = Math.max(0, sim.enemyHp - 52);
+      sim.enemyState = 'stunned';
+      sim.stunTimer = 2.0;
+      sim.activeAttack = null;
+      sim.hitStopTimer = HIT_STOP_SEC;
+      sim.shakeTimer = 0.24;
+      sim.shakeIntensity = 9;
+      sim.flashColor = '#F97316';
+      sim.flashAlpha = 0.34;
+      spawnParticles(555, 205, '#EF4444', 28);
+      spawnParticles(555, 205, '#FB923C', 28);
+      spawnShockwave(555, 215, '#F97316');
+      spawnFloatingText(510, 118, '⚡ RAKA & SALSA! -52', '#FB923C', 1.45);
+      spawnFloatingText(220, 135, '+20 HP', '#34D399', 1.1);
+      addEnemyPosture(sim, 45);
+      triggerSuperFlash(
+        '⚡ TAG-TEAM! RAKA & SALSA!',
+        'Iron Fist + Twin Jurus (-52 DMG • +45 Posture • +20 HP)',
+        '#F97316'
+      );
+      pushFeedback('⚡ TAG-TEAM! Raka & Salsa menyerang serentak! (-52 DMG, +45 Posture, +20 HP!)', 'orange');
+    } else if (resolvedSupport === 'both') {
+      // DUO TAG-TEAM! Nadia (Shutter Flash) + Salsa (Twin Jurus)
+      sim.nadiaBuffTimer = 4.5;
+      sim.nadiaAnimTimer = 0.65;
+      sim.salsaAnimTimer = 0.55;
+      sim.playerHp = Math.min(sim.maxPlayerHp, sim.playerHp + 20);
+      sim.enemyHp = Math.max(0, sim.enemyHp - 38);
+      sim.enemyState = 'stunned';
+      sim.stunTimer = 1.6;
+      sim.activeAttack = null;
+      sim.hitStopTimer = HIT_STOP_SEC;
+      sim.shakeTimer = 0.2;
+      sim.shakeIntensity = 8;
+      sim.flashColor = '#F43F5E';
+      sim.flashAlpha = 0.28;
+      spawnAfterimages(430, 288, 1, 'strike', '#FB923C', 'salsa-kick');
+      spawnParticles(420, 195, '#818CF8', 22);
+      spawnParticles(560, 210, '#FB923C', 24);
+      spawnShockwave(560, 220, '#F43F5E');
+      spawnFloatingText(520, 120, '⚡ DUO TAG-TEAM! -38', '#FB923C', 1.4);
+      spawnFloatingText(220, 135, '+20 HP • SLOW-MO', '#A5B4FC', 1.1);
+      addEnemyPosture(sim, 32);
+      triggerSuperFlash(
+        '⚡ TAG-TEAM! NADIA & SALSA!',
+        'Shutter Flash Slow-Mo + Twin Jurus (-38 DMG • +20 HP)',
+        '#F43F5E'
+      );
+      pushFeedback('⚡ TAG-TEAM! Nadia & Salsa menyerang bersama! (-38 DMG, +20 HP, Slow-Mo!)', 'orange');
+    } else if (resolvedSupport === 'raka') {
+      // Raka Mahendra: Iron Fist (40 DMG, +55 Posture Break, Stun 1.8s)
+      sim.rakaAnimTimer = 0.6;
+      sim.enemyHp = Math.max(0, sim.enemyHp - 40);
+      sim.enemyState = 'stunned';
+      sim.stunTimer = 1.8;
+      sim.activeAttack = null;
+      sim.hitStopTimer = HIT_STOP_SEC;
+      sim.shakeTimer = 0.22;
+      sim.shakeIntensity = 9;
+      sim.flashColor = '#DC2626';
+      sim.flashAlpha = 0.32;
+      spawnParticles(560, 205, '#EF4444', 32);
+      spawnShockwave(560, 215, '#DC2626');
+      spawnFloatingText(530, 120, '⚡ RAKA • IRON FIST! -40', '#FCA5A5', 1.4);
+      addEnemyPosture(sim, 55);
+      triggerSuperFlash(
+        '⚡ TAG-TEAM! RAKA — IRON FIST!',
+        '40 DMG • +55 Posture Break • STUNNED 1.8s',
+        '#EF4444'
+      );
+      pushFeedback('⚡ TAG-TEAM! Raka: "Minggir semua! IRON FIST!" (-40 DMG, +55 Posture!)', 'red');
+    } else if (resolvedSupport === 'nadia') {
       sim.nadiaBuffTimer = 6.0;
+      sim.nadiaAnimTimer = 0.65;
       sim.flashColor = '#C7D2FE';
       sim.flashAlpha = 0.16; // Kilatan kamera lembut (tidak menyilaukan)
       sim.shakeTimer = 0.12;
@@ -1092,6 +1347,97 @@ export default function CombatCanvas({
     if (sim.enemyHp <= 0 && !sim.finished) {
       handleEnemyDefeated(sim);
     }
+  };
+
+  // === SKILL AKTIF BRIAN ([Q] Kuda-Kuda Baja / Sabetan Kilat) ===
+  const handleActiveSkill = () => {
+    const sim = simRef.current;
+    if (sim.finished || pausedRef.current || sim.activeSkillCd > 0) return;
+
+    const skillId = selectedSkillIdRef.current;
+    const sk = BRIAN_ACTIVE_SKILLS[skillId] || BRIAN_ACTIVE_SKILLS.kuda_kuda_baja;
+    const cdSec = (sk.cooldownMs / 1000) * (sim.coupleKeychain ? 0.85 : 1.0);
+    sim.activeSkillCd = cdSec;
+    playSupportChime();
+
+    if (skillId === 'tangkisan_nusantara') {
+      // Tangkisan Nusantara (Chapter 3): Parry Overdrive 5s (setiap Perfect Parry auto-counter!)
+      sim.overdriveTimer = 5.0;
+      sim.playerState = 'parry';
+      sim.playerTimer = 0.3;
+      sim.flashColor = '#F43F5E';
+      sim.flashAlpha = 0.28;
+      spawnParticles(225, 205, '#F43F5E', 28);
+      spawnShockwave(225, 215, '#FACC15');
+      spawnFloatingText(235, 118, '★ TANGKISAN NUSANTARA (5s)!', '#FDA4AF', 1.35);
+      triggerBanter('player', 'Tangkisan Nusantara!');
+      pushFeedback('SKILL PUNCAK: TANGKISAN NUSANTARA (5s)! Setiap Perfect Parry memicu Counter otomatis!', 'amber');
+    } else if (skillId === 'langkah_bayangan') {
+      // Langkah Bayangan (Chapter 2): Kebal 1.2s + Shadow Step counter + Stun 1.5s
+      const dmg = Math.round(22 * (1 + (sim.dailyBuff?.bonusCounterDmg || 0)));
+      sim.dodgeInvulnTimer = 1.2;
+      sim.playerState = 'dodge';
+      sim.playerTimer = 0.35;
+      sim.enemyHp = Math.max(0, sim.enemyHp - dmg);
+      sim.enemyState = 'stunned';
+      sim.stunTimer = Math.max(sim.stunTimer, 1.5);
+      sim.activeAttack = null;
+      sim.hitStopTimer = HIT_STOP_SEC;
+      sim.shakeTimer = 0.14;
+      sim.shakeIntensity = 5;
+      sim.flashColor = '#8B5CF6';
+      sim.flashAlpha = 0.24;
+      playDodgeWhoosh();
+      spawnParticles(400, 200, '#A78BFA', 26);
+      spawnShockwave(400, 205, '#8B5CF6');
+      spawnFloatingText(460, 118, `⚡ LANGKAH BAYANGAN -${dmg}!`, '#C4B5FD', 1.35);
+      addEnemyPosture(sim, 30);
+      triggerBanter('player', 'Langkah Bayangan!');
+      pushFeedback(`SKILL AKTIF: LANGKAH BAYANGAN! Kebal 1.2s + lawan STUNNED 1.5s (-${dmg} DMG)!`, 'indigo');
+      checkPhaseTransitions(sim);
+      if (sim.enemyHp <= 0 && !sim.finished) {
+        handleEnemyDefeated(sim);
+      }
+    } else if (skillId === 'sabetan_kilat') {
+      // Quick Counter instan: mematahkan Feint / menghajar lawan
+      const dmg = Math.round(28 * (1 + (sim.dailyBuff?.bonusCounterDmg || 0)));
+      sim.playerState = 'strike';
+      sim.playerTimer = 0.28;
+      sim.enemyHp = Math.max(0, sim.enemyHp - dmg);
+      sim.enemyState = 'stunned';
+      sim.stunTimer = Math.max(sim.stunTimer, 1.15);
+      sim.activeAttack = null;
+      sim.hitStopTimer = HIT_STOP_SEC;
+      sim.shakeTimer = 0.16;
+      sim.shakeIntensity = 6;
+      sim.flashColor = '#F59E0B';
+      sim.flashAlpha = 0.24;
+      playCounterCrit();
+      spawnParticles(545, 200, '#F59E0B', 24);
+      spawnShockwave(545, 205, '#FDE047');
+      spawnFloatingText(540, 120, `⚡ SABETAN KILAT -${dmg}!`, '#FDE047', 1.35);
+      addEnemyPosture(sim, 35);
+      triggerBanter('player', 'Sabetan Kilat!');
+      pushFeedback(`SKILL AKTIF: SABETAN KILAT! (-${dmg} DMG, +35 Posture, lawan STUNNED!)`, 'amber');
+      checkPhaseTransitions(sim);
+      if (sim.enemyHp <= 0 && !sim.finished) {
+        handleEnemyDefeated(sim);
+      }
+    } else {
+      // Kuda-Kuda Baja: Stance defensif 5s (-50% DMG masuk, +12% Parry Window, +10 HP)
+      sim.kudaBajaTimer = 5.0;
+      sim.playerHp = Math.min(sim.maxPlayerHp, sim.playerHp + 10);
+      sim.playerState = 'parry';
+      sim.playerTimer = 0.3;
+      sim.flashColor = '#38BDF8';
+      sim.flashAlpha = 0.2;
+      spawnParticles(225, 210, '#38BDF8', 22);
+      spawnShockwave(225, 215, '#38BDF8');
+      spawnFloatingText(225, 125, 'KUDA-KUDA BAJA! +10 HP', '#38BDF8', 1.25);
+      triggerBanter('player', 'Kuda-Kuda Baja!');
+      pushFeedback('SKILL AKTIF: KUDA-KUDA BAJA (5s)! Damage masuk -50%, Zona Emas melebar, +10 HP!', 'sky');
+    }
+    syncHud();
   };
 
   // === ITEM TAKTIS (1: Isotonik, 2: Kapur Silat, 3: Bom Kapur) ===
@@ -1142,6 +1488,7 @@ export default function CombatCanvas({
     handleParry,
     handleDodge,
     handleSupport,
+    handleActiveSkill,
     handleUseItem,
     isGuideOpen,
   };
@@ -1163,6 +1510,7 @@ export default function CombatCanvas({
         act.handleParry();
       } else if (key === 'd' || e.key === 'ArrowRight') act.handleDodge();
       else if (key === 'w' || e.key === 'ArrowUp') act.handleSupport();
+      else if (key === 'q' || key === 'e') act.handleActiveSkill();
       else if (key === '1') act.handleUseItem('isotonic');
       else if (key === '2') act.handleUseItem('chalk');
       else if (key === '3') act.handleUseItem('flash');
@@ -1247,11 +1595,26 @@ export default function CombatCanvas({
         }
       }
       if (sim.nadiaBuffTimer > 0) sim.nadiaBuffTimer = Math.max(0, sim.nadiaBuffTimer - dt);
+      if (sim.activeSkillCd > 0) {
+        const prevSec = Math.ceil(sim.activeSkillCd);
+        sim.activeSkillCd = Math.max(0, sim.activeSkillCd - dt);
+        if (Math.ceil(sim.activeSkillCd) !== prevSec) syncHud();
+      }
+      if (sim.kudaBajaTimer > 0) {
+        sim.kudaBajaTimer = Math.max(0, sim.kudaBajaTimer - dt);
+        if (sim.kudaBajaTimer === 0) syncHud();
+      }
+      if (sim.overdriveTimer > 0) {
+        sim.overdriveTimer = Math.max(0, sim.overdriveTimer - dt);
+        if (sim.overdriveTimer === 0) syncHud();
+      }
       if (sim.focusBuffTimer > 0) {
         sim.focusBuffTimer = Math.max(0, sim.focusBuffTimer - dt);
         if (sim.focusBuffTimer === 0) syncHud();
       }
+      if (sim.nadiaAnimTimer > 0) sim.nadiaAnimTimer = Math.max(0, sim.nadiaAnimTimer - dt);
       if (sim.salsaAnimTimer > 0) sim.salsaAnimTimer = Math.max(0, sim.salsaAnimTimer - dt);
+      if (sim.rakaAnimTimer > 0) sim.rakaAnimTimer = Math.max(0, sim.rakaAnimTimer - dt);
       if (sim.banter) {
         sim.banter.timer -= dt;
         if (sim.banter.timer <= 0) sim.banter = null;
@@ -1352,7 +1715,8 @@ export default function CombatCanvas({
             atk.progress += ((1 / atk.telegraphSec) * timeScale * speedBoostAfterFeint) * dt;
           }
 
-          const zones = getTimingZones(atk.type === 'heavy', sim.nadiaBuffTimer > 0, sim.isMaster);
+          const parryBonus = (sim.dailyBuff?.bonusParryWindow || 0) + (sim.kudaBajaTimer > 0 ? 0.12 : 0);
+          const zones = getTimingZones(atk.type === 'heavy', sim.nadiaBuffTimer > 0, sim.difficulty, parryBonus);
 
           if (
             !atk.resolved &&
@@ -1386,7 +1750,8 @@ export default function CombatCanvas({
             } else {
               // Terkena serangan!
               const baseDmg = atk.type === 'heavy' ? (sim.cfg.heavyDamage || sim.cfg.damage) : sim.cfg.damage;
-              const chipOrFull = sim.cfg.style === 'bruiser' && atk.type === 'normal' && sim.playerState === 'parry' ? 5 : baseDmg;
+              const rawHit = sim.cfg.style === 'bruiser' && atk.type === 'normal' && sim.playerState === 'parry' ? 5 : baseDmg;
+              const chipOrFull = sim.kudaBajaTimer > 0 ? Math.max(2, Math.round(rawHit * 0.5)) : rawHit;
 
               sim.enemyState = 'strike';
               sim.enemyTimer = 0.28;
@@ -1395,6 +1760,7 @@ export default function CombatCanvas({
               sim.playerState = 'hurt';
               sim.playerTimer = 0.28;
               sim.combo = 0;
+              sim.comboParryStreak = 0;
               sim.shakeTimer = 0.15;
               sim.shakeIntensity = atk.type === 'heavy' ? 7 : 5;
               sim.flashColor = '#EF4444';
@@ -1624,17 +1990,49 @@ export default function CombatCanvas({
           <div className="flex items-center gap-1.5 truncate">
             {hasSupport ? (
               <span>
-                Support ({partnerName}): <strong className="text-[#F43F5E]">{hud.supportCharge}%</strong>
+                ⚡ TAG-TEAM ({partnerName}): <strong className="text-[#F43F5E]">{hud.supportCharge}%</strong>
               </span>
             ) : (
-              <span className="truncate text-slate-400">
-                {supportNote || 'Duel Solo'}
+              <span className="truncate text-sky-300 font-semibold">
+                {supportNote || 'Duel Solo • Skill Aktif Brian'}
               </span>
             )}
           </div>
 
-          {/* Slot Item Taktis [1] [2] [3] */}
-          <div className="flex items-center gap-1 sm:gap-1.5">
+          {/* Slot Skill Aktif Brian [Q] + Item Taktis [1] [2] [3] */}
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+            {unlockedActiveSkills.length > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const idx = unlockedActiveSkills.indexOf(selectedSkillId);
+                  setSelectedSkillId(unlockedActiveSkills[(idx + 1) % unlockedActiveSkills.length]);
+                }}
+                className="rounded-lg border border-slate-600 bg-slate-900 px-1.5 py-1 text-[10px] font-bold text-slate-300 hover:border-amber-400 hover:text-amber-200"
+                title="Ganti Skill Aktif Brian"
+              >
+                ⇄
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={hud.activeSkillCd > 0}
+              onClick={handleActiveSkill}
+              className={`flex items-center gap-1 rounded-lg sm:rounded-xl border px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-extrabold transition active:scale-95 ${
+                hud.activeSkillCd > 0
+                  ? 'cursor-not-allowed border-slate-700 bg-slate-900 text-slate-500'
+                  : selectedSkillId === 'sabetan_kilat'
+                  ? 'border-amber-400 bg-amber-500/25 text-amber-100 shadow-sm shadow-amber-900/40 hover:bg-amber-500/40'
+                  : 'border-sky-400 bg-sky-500/25 text-sky-100 shadow-sm shadow-sky-900/40 hover:bg-sky-500/40'
+              }`}
+              title={`[Q] ${activeSkillCfg.name}: ${activeSkillCfg.desc}`}
+            >
+              <Zap className="h-3.5 w-3.5" />
+              <span>
+                {hud.activeSkillCd > 0 ? `${activeSkillCfg.shortName} (${hud.activeSkillCd}s)` : activeSkillCfg.shortName}
+              </span>
+              <span className="hidden rounded bg-slate-950/60 px-1 text-[9px] opacity-80 sm:inline">Q</span>
+            </button>
             <button
               type="button"
               disabled={items.isotonic <= 0}
@@ -1711,33 +2109,69 @@ export default function CombatCanvas({
           />
           <button
             type="button"
-            disabled={!hasSupport || hud.supportCharge < 100}
-            onClick={handleSupport}
+            disabled={hasSupport ? hud.supportCharge < 100 : hud.activeSkillCd > 0}
+            onClick={hasSupport ? handleSupport : handleActiveSkill}
             className={`compact-landscape-btn relative flex flex-col items-center justify-center gap-0.5 sm:gap-1 rounded-xl sm:rounded-2xl border-2 py-2.5 sm:py-3 text-[11px] sm:text-xs font-bold transition active:scale-95 ${
               !hasSupport
-                ? 'cursor-not-allowed border-slate-800 bg-slate-950/70 text-slate-600'
+                ? hud.activeSkillCd > 0
+                  ? 'cursor-not-allowed border-slate-700 bg-slate-900/70 text-slate-500'
+                  : 'border-sky-400/80 bg-sky-500/25 text-sky-100 hover:bg-sky-500/40'
                 : hud.supportCharge >= 100
                 ? 'animate-pulse border-[#F43F5E] bg-[#F43F5E]/30 text-rose-100 shadow-lg shadow-rose-900/40 hover:bg-[#F43F5E]/45'
                 : 'cursor-not-allowed border-slate-700 bg-slate-900/70 text-slate-500'
             }`}
-            title={hasSupport ? `[W] Panggil Support ${partnerName}` : supportNote || 'Tidak ada rekan Support di duel ini'}
+            title={
+              hasSupport
+                ? `[W] ⚡ TAG-TEAM! ${partnerName}`
+                : `[Q] Skill Aktif Brian: ${activeSkillCfg.name}`
+            }
           >
-            {hasSupport && (
-              <span className="absolute right-2 top-1.5 hidden rounded bg-slate-950/60 px-1.5 py-0.5 text-[9px] font-mono opacity-75 sm:inline">
-                W
-              </span>
-            )}
+            <span className="absolute right-2 top-1.5 hidden rounded bg-slate-950/60 px-1.5 py-0.5 text-[9px] font-mono opacity-75 sm:inline">
+              {hasSupport ? 'W' : 'Q'}
+            </span>
             {!hasSupport ? (
-              <Shield className="h-5 w-5 opacity-45" />
+              <Zap className="h-5 w-5" />
             ) : supportPartner === 'nadia' ? (
               <Sparkles className="h-5 w-5" />
             ) : (
               <Heart className="h-5 w-5" />
             )}
-            <span>{hasSupport ? partnerName : 'Solo'}</span>
+            <span>
+              {hasSupport
+                ? `⚡ TAG-TEAM!`
+                : hud.activeSkillCd > 0
+                ? `${hud.activeSkillCd}s`
+                : activeSkillCfg.shortName}
+            </span>
           </button>
         </div>
       </footer>
+
+      {/* Modal Final Clash QTE (Chapter 3 Final Boss: Damar Wijaya) */}
+      {finalClashActive && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/90 p-4 text-center backdrop-blur-md">
+          <p className="text-xs font-black tracking-[0.3em] text-amber-300 uppercase animate-pulse">
+            ★ BEL TERAKHIR • JANJI NUSANTARA ★
+          </p>
+          <h3 className="mt-2 bg-gradient-to-r from-amber-200 via-white to-rose-300 bg-clip-text text-2xl sm:text-4xl font-black text-transparent">
+            ⚡ FINAL CLASH!
+          </h3>
+          <p className="mt-2 max-w-md text-xs sm:text-sm text-slate-200">
+            Damar Wijaya melancarkan jurus terlarang terakhirnya! Klik tombol di bawah ini untuk melepaskan <strong>Tangkisan Nusantara Pamungkas</strong>!
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setFinalClashActive(false);
+              const sim = simRef.current;
+              triggerCinematicKo(sim, 'FINAL CLASH • JANJI NUSANTARA');
+            }}
+            className="mt-6 animate-bounce rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-rose-600 via-amber-500 to-rose-600 px-8 py-4 text-base sm:text-lg font-black text-slate-950 shadow-[0_0_35px_rgba(251,191,36,0.75)] transition hover:scale-105 active:scale-95"
+          >
+            ⚡ TANGKISAN NUSANTARA!
+          </button>
+        </div>
+      )}
 
       {/* Modal Pause */}
       {isPaused && !isGuideOpen && (
@@ -1851,16 +2285,21 @@ function HpBar({ label, current, max, color, alignRight = false }) {
   const pct = Math.max(0, Math.min(100, (current / max) * 100));
   return (
     <div className={`min-w-0 flex-1 ${alignRight ? 'text-right' : 'text-left'}`}>
-      <div className="mb-1 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-200">
-        {!alignRight && <span className="truncate">{label}</span>}
-        <span className="shrink-0 text-slate-300">{current}/{max}</span>
-        {alignRight && <span className="truncate">{label}</span>}
+      <div className="mb-1 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs font-bold text-amber-50">
+        {!alignRight && <span className="font-display truncate uppercase tracking-wider">{label}</span>}
+        <span className="font-display shrink-0 text-amber-200/90">{current}/{max}</span>
+        {alignRight && <span className="font-display truncate uppercase tracking-wider">{label}</span>}
       </div>
-      <div className="h-2.5 sm:h-3 w-full overflow-hidden rounded-full border border-slate-700 bg-slate-800">
+      <div
+        className={`relative h-3 sm:h-3.5 w-full overflow-hidden border border-amber-200/35 bg-[#120A14] shadow-inner ${
+          alignRight ? 'skew-x-12' : '-skew-x-12'
+        }`}
+      >
         <div
           className={`h-full transition-all duration-200 ${color}`}
           style={{ width: `${pct}%`, marginLeft: alignRight ? 'auto' : 0 }}
         />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-white/30" />
       </div>
     </div>
   );
@@ -1871,12 +2310,13 @@ function ActionButton({ onClick, label, hotkey, icon, styleClass }) {
     <button
       type="button"
       onClick={onClick}
-      className={`compact-landscape-btn flex flex-col items-center justify-center gap-0.5 sm:gap-1 rounded-xl sm:rounded-2xl border-2 py-2.5 sm:py-3 text-[11px] sm:text-xs font-bold transition active:scale-95 ${styleClass}`}
+      className={`compact-landscape-btn font-display relative flex flex-col items-center justify-center gap-0.5 sm:gap-1 rounded-xl border-2 py-2.5 sm:py-3 text-[11px] sm:text-xs font-extrabold tracking-wider uppercase shadow-lg transition hover:brightness-110 active:scale-95 ${styleClass}`}
     >
-      {icon}
-      <span>
-        {label} <span className="hidden sm:inline opacity-65">({hotkey})</span>
+      <span className="pointer-events-none absolute right-1.5 top-1 hidden rounded bg-black/50 px-1.5 py-0.5 text-[9px] font-mono opacity-80 sm:inline">
+        {hotkey}
       </span>
+      {icon}
+      <span>{label}</span>
     </button>
   );
 }
@@ -2066,14 +2506,28 @@ function drawArena(ctx, w, h, sim, t, bgImg, sprites = {}) {
     drawFighterSilhouette(ctx, px, py - 24, 1, sim.playerState, '#090D16', '#38BDF8', t, 1, sim.combo % 2 === 1);
   }
 
-  // Sprite Tendangan Terbang Salsa saat Twin Jurus: Sapuan Senja! (skala 136px agar proporsi kepala & badan sejajar Brian)
+  // Sprite Partner Tag-Team: Nadia (Shutter Flash), Salsa (Twin Jurus), Raka (Iron Fist)
+  if (sim.nadiaAnimTimer > 0) {
+    const nx = 140 + (0.65 - sim.nadiaAnimTimer) * 95;
+    const nadiaImg = sprites['nadia-shutter'];
+    if (nadiaImg) {
+      drawFighterSprite(ctx, nadiaImg, nx, py - 10, 172, false, 'strike', t, 'rgba(129, 140, 248, 0.9)');
+    }
+  }
   if (sim.salsaAnimTimer > 0) {
     const sx = 475 - sim.salsaAnimTimer * 190;
     const salsaImg = sprites['salsa-kick'];
     if (salsaImg) {
-      drawFighterSprite(ctx, salsaImg, sx, py - 34, 136, false, 'strike', t, 'rgba(251, 146, 60, 0.85)');
+      drawFighterSprite(ctx, salsaImg, sx, py - 34, 152, false, 'strike', t, 'rgba(251, 146, 60, 0.85)');
     } else {
       drawFighterSilhouette(ctx, sx, py - 42, 1, 'strike', '#090D16', '#FB923C', t, 0.94, true);
+    }
+  }
+  if (sim.rakaAnimTimer > 0) {
+    const rx = 450 - sim.rakaAnimTimer * 180;
+    const rakaImg = sprites['raka-ironfist'];
+    if (rakaImg) {
+      drawFighterSprite(ctx, rakaImg, rx, py - 6, 186, false, 'strike', t, 'rgba(239, 68, 68, 0.9)');
     }
   }
 

@@ -32,8 +32,8 @@ Di tengah ketegangan selepas bel pulang, Brian dipertemukan kembali dengan **Nad
 | Karakter | Peran | Ciri Khas |
 | :--- | :--- | :--- |
 | **Brian Pratama** | Protagonis (Kelas 11-A • SMA Nusantara Jaya) | Tenang, refleks defensif tajam, ahli *Perfect Parry* dan serangan balik Pencak Silat. |
-| **Nadia Larasati** | Ketua Tim Mading & Jurnalis (Kelas 11-A) | Cermat, suportif, memicu *Shutter Flash (Viewfinder Slow-Mo)* untuk membaca celah serangan musuh. |
-| **Salsa Kirana Putri** | Kapten Pencak Silat (Kelas 11-B) | Tegas, berapi-api, mampu mematahkan pertahanan musuh lewat *Twin Jurus (Partner Assist)*. |
+| **Nadia Larasati** | Ketua Tim Mading & Jurnalis (Kelas 11-B) | Cermat, suportif, memicu *Shutter Flash (Viewfinder Slow-Mo)* untuk membaca celah serangan musuh. |
+| **Salsa Kirana Putri** | Kapten Pencak Silat (Kelas 11-C) | Tegas, berapi-api, mampu mematahkan pertahanan musuh lewat *Twin Jurus (Partner Assist)*. |
 | **Raka Mahendra** | Pemimpin *Taruna Hitam* (Kelas 12 • SMK Taruna Karya) | Rival utama sekaligus *Final Boss* Hari ke-7 dengan pola *Feint*, *Combo*, dan *Heavy Unblockable*. |
 | **Karakter Pendukung** | Wali Kelas 11-A, Ibu Brian, Adik Kelas 10, & Petarung *Taruna Hitam* | Memperkaya dinamika kehidupan sekolah dan eskalasi konflik sepanjang 7 hari. |
 
@@ -81,22 +81,22 @@ Pemain dapat mengubah tingkat kesulitan kapan saja melalui **Pengaturan (Setting
 
 | Aksi | Keyboard (PC / Laptop) | Layar Sentuh (Mobile Landscape) |
 | :--- | :---: | :---: |
-| **Parry / Tangkis** | `Space` atau `J` | Tombol **PARRY** (kanan) |
-| **Serang / Jurus Pamungkas** | `A` atau `K` | Tombol **SERANG** (kanan) |
-| **Dodge / Hindar** | `D` atau `L` | Tombol **DODGE** (kiri) |
-| **Partner Support** | `S` atau `U` | Tombol **SUPPORT** (kiri) |
-| **Focus Mode (Kapur Silat)** | `F` | Tombol **FOCUS** |
-| **Jeda / Pengaturan** | `Esc` atau `P` | Ikon **Pause / Gear** (atas) |
+| **Serang / Jurus Pamungkas** | `A` atau `←` | Tombol **SERANG** |
+| **Parry / Tangkis** | `S`, `↓`, atau `Space` | Tombol **PARRY** |
+| **Dodge / Hindar** | `D` atau `→` | Tombol **DODGE** |
+| **Partner Support** | `W` atau `↑` | Tombol **SUPPORT** |
+| **Item Kantin (Isotonik / Kapur Silat / Flash)** | `1`, `2`, `3` | Tombol **Item (1–3)** |
+| **Jeda / Pengaturan** | `Esc` atau `P` | Ikon **Pause / Gear** |
 
 ---
 
 ## Daftar 5 Ending Chapter 1
 
-1. **True Ending — *Gerbang Senja yang Utuh* (Canon · Shiny Gold Foil):** Menang di duel klimaks Hari 7 dengan ikatan kuat bersama Nadia dan Salsa.
-2. **Nadia Ending — *Lensa di Balik Senja*:** Menang di Hari 7 dengan *Affinity* tertinggi pada Nadia.
-3. **Salsa Ending — *Janji di Lapangan Silat*:** Menang di Hari 7 dengan *Affinity* tertinggi pada Salsa.
-4. **Lone Wolf Ending — *Langkah Sendiri*:** Menang di Hari 7 tanpa mencapai ambang *Affinity* romantis pada kedua partner.
-5. **Bad Ending — *Bel Pulang yang Patah*:** Tumbang pada duel penentuan Hari 7 melawan Raka Mahendra.
+1. **★ True Ending (Canon · Shiny Gold Foil) — *Sahabat Seperjuangan (Best Sparring Partner)*:** Menang melawan Raka di Hari 7 dengan *Affinity* tertinggi antara `50 – 79`.
+2. **Romance Route (Nadia) — *Headline Hati di Ruang Mading*:** Menang melawan Raka di Hari 7 dengan *Affinity* Nadia `≥ 80` (dan `≥` Salsa).
+3. **Romance Route (Salsa) — *Pasangan Tak Terkalahkan*:** Menang melawan Raka di Hari 7 dengan *Affinity* Salsa `≥ 80` (dan `>` Nadia).
+4. **Neutral Ending — *Lone Wolf of Nusantara Jaya*:** Menang melawan Raka di Hari 7 dengan *Affinity* Nadia & Salsa keduanya `< 50`.
+5. **Bad Ending — *Detention After Bell*:** Kalah melawan Raka Mahendra pada duel penentuan Hari 7.
 
 ---
 

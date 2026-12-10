@@ -1,98 +1,93 @@
 # After Bell: Heartbreak Parry — Panduan Karakter, Alur Cerita & Ending (Chapter 1)
 
-Dokumen ini merangkum profil lengkap karakter, mekanisme cabang cerita, alur 7 hari **Chapter 1: Gerbang Senja**, serta daftar dan syarat membuka seluruh **5 Ending** di dalam game.
+Dokumen ini merangkum profil lengkap karakter, mekanisme cerita linear, alur 7 hari **Chapter 1: Gerbang Senja**, serta daftar dan syarat membuka seluruh **5 Ending** di dalam game.
 
 ---
 
 ## 1. Latar, Masa Lalu Sekolah & Premis Cerita
 
-Dua tahun lalu, **SMA Nusantara Jaya** sangat disegani karena **Ekskul Pencak Silat** mereka menjadi juara bertahan distrik. Namun setelah para senior lulus dan sempat terjadi kericuhan antar-pelajar tahun lalu, pamor sekolah meredup. Kekosongan itu dimanfaatkan **Geng Taruna Hitam** (dipimpin **Raka Mahendra**) untuk menguasai jalanan distrik.
+Dua tahun lalu, **SMA Nusantara Jaya** sangat disegani karena **Ekskul Pencak Silat** mereka menjadi juara bertahan distrik. Namun setelah para senior lulus dan sempat terjadi kericuhan antar-pelajar tahun lalu, pamor sekolah meredup. Kekosongan itu dimanfaatkan **Geng Taruna Hitam** dari **SMK Taruna Karya** (dipimpin **Raka Mahendra**) untuk menguasai jalanan distrik.
 
-Kini **SMA Nusantara Jaya** bersiap membangkitkan kembali nama baiknya lewat **Festival Sekolah** besar pada hari Minggu. Bagi Raka dan Taruna Hitam, kebangkitan Nusantara Jaya dianggap sebagai tantangan langsung terhadap dominasi mereka—sehingga mereka mulai meneror jalur pulang **gerbang belakang** (jalan pintas menuju halte angkot ketika gerbang depan macet antrean jemputan & perbaikan trotoar) dan merencanakan sabotase festival.
+Kini **SMA Nusantara Jaya** bersiap membangkitkan kembali nama baiknya lewat **Festival Sekolah** besar pada hari Minggu. Bagi Raka dan Taruna Hitam, kebangkitan Nusantara Jaya dianggap sebagai tantangan langsung terhadap dominasi mereka—sehingga mereka mulai meneror jalur pulang **gerbang belakang** dan merencanakan sabotase festival.
 
-Di tengah situasi tersebut, siswa pindahan kelas **11-A** bernama **Brian** baru saja masuk dengan janji pada orang tuanya untuk hidup tenang. Namun begitu melihat adik kelas dipalak di gerbang belakang setelah bel pulang (**After Bell**), refleks Pencak Silat Brian menjadi garis pertahanan terakhir sekolah—sambil menjalin kedekatan (atau memilih jalan sunyi) bersama **Nadia** dan **Salsa**.
+Di tengah situasi tersebut, siswa pindahan kelas **11-A** bernama **Brian Pratama** baru saja masuk dengan janji kepada ibunya untuk hidup tenang dan menjauh dari ruang BK. Namun begitu melihat adik kelas 10 dipalak di gerbang belakang selepas bel pulang (**After Bell**), refleks Pencak Silat Brian menjadi garis pertahanan terakhir sekolah—sambil menjalin kedekatan (atau memilih sikap dingin) bersama **Nadia Larasati** dan **Salsa Kirana Putri**.
 
 ---
 
-## 2. Profil Karakter
+## 2. Profil & Biografi Karakter
 
 ### Karakter Utama
 
-| Karakter | Peran | Kepribadian | Peran dalam Cerita & Pertarungan |
-| :--- | :--- | :--- | :--- |
-| **Brian** | Protagonis • Siswa Pindahan 11-A | Tenang, tajam membaca situasi, berprinsip kuat | Karakter yang dimainkan pemain. Menguasai tangkisan & serangan balik Pencak Silat (*Parry & Counter*). Pilihan Brian menentukan hubungan sosial dan nasib festival. |
-| **Nadia** | Ketua Tim Mading & Jurnalis Sekolah | Cerdas, perfeksionis, sedikit *tsundere*, sangat peduli | Menyelidiki rencana sabotase Taruna Hitam lewat liputan dan foto bukti. **Support Cut-In (*Shutter Flash*):** memperlambat serangan lawan / mempermudah *Parry* & memberi bonus *Support Gauge*. |
-| **Salsa** | Kapten Ekskul Pencak Silat | Tomboy, blak-blakan, ceria, pemberani | Mengawal keamanan sekolah dan menjadi rekan latihan silat Brian. **Support Cut-In (*Twin Jurus*):** membantu lewat *Tag-Team Strike* dan pemulihan HP. |
-| **Raka Mahendra** | Antagonis • Ketua Geng Taruna Hitam | Karismatik, agresif, keras kepala | Pemimpin geng rival yang ingin menggagalkan Festival Sekolah SMA Nusantara Jaya. **Final Boss Hari ke-7:** memiliki 3 Fase, *Enrage Mode*, tipuan ritme (*Feint*), dan kombo **Tendangan Sabit 3-Hit**. |
+| Karakter | Sekolah & Kelas | Usia / Tinggi | Peran & Gaya Bertarung |
+| :--- | :--- | :---: | :--- |
+| **Brian Pratama** *(Brian)* | SMA Nusantara Jaya • Kelas 11-A | 17 Thn • 174 cm | **Protagonis.** Tenang, tajam membaca situasi, berprinsip kuat. Menguasai **Pencak Silat Defensif (*Parry & Counter*)**. |
+| **Nadia Larasati** *(Nadia)* | SMA Nusantara Jaya • Kelas 11-B | 17 Thn • 162 cm | **Ketua Tim Mading & Jurnalis Sekolah.** Perfeksionis, sedikit *tsundere*, sangat peduli. **Support (*Shutter Flash*):** memicu *Viewfinder Slow-Mo* untuk membaca celah serangan lawan. |
+| **Salsa Kirana Putri** *(Salsa)* | SMA Nusantara Jaya • Kelas 11-C | 17 Thn • 165 cm | **Kapten Ekskul Pencak Silat.** Enerjik, blak-blakan, pemberani. **Support (*Twin Jurus*):** membantu lewat *Tag-Team Strike* dan pemulihan HP. |
+| **Raka Mahendra** *(Raka)* | SMK Taruna Karya • Kelas 12 | 18 Thn • 181 cm | **Antagonis • Ketua Geng Taruna Hitam.** Karismatik, agresif, keras kepala. **Final Boss Hari ke-7:** 3 Fase, *Enrage Mode*, *Feint*, dan kombo **Tendangan Sabit 3-Hit**. |
 
-### Lawan Harian — Faksi Tunggal: Geng Taruna Hitam (After Bell)
+### Lawan Harian — Faksi Tunggal: Geng Taruna Hitam (SMK Taruna Karya)
 
-1. **Brawler Taruna Hitam** *(Hari 1–2 — Brawler & Duo Brawler 2-Wave)*: Ritme pukulan stabil, cocok untuk pemanasan timing *Parry* & *Posture Break*.
-2. **Striker Taruna Hitam** *(Hari 3)*: Gerakan cepat dengan tipuan ritme (*Feint*) yang memancing pemain salah tangkis.
-3. **★ Mini Boss: Elite Striker Taruna Hitam** *(Hari 4 — 2 Fase • 280 HP)*: Garda Depan berjaket varsity emas. Di Fase 2 (*Elite Overdrive*, HP ≤ 50%) melancarkan **2-Hit Combo (Feint → Serangan Merah Unblockable)**.
-4. **Algojo Taruna Hitam (Bruiser)** *(Hari 5–6 — Algojo & Duo Algojo 2-Wave)*: Bertubuh besar dengan dominasi serangan merah (*Unblockable*) yang wajib dihindari (*Dodge*).
-5. **Final Boss: Raka Mahendra — Ketua Taruna Hitam** *(Hari 7 — Gerbang Senja)*: Menggabungkan seluruh pola serangan plus *Enrage Mode* di HP rendah.
+1. **Brawler Taruna Hitam** *(Hari 1 — Solo)*: Ritme pukulan stabil, pemanasan timing *Parry* & *Posture Break*.
+2. **Duo Brawler Taruna Hitam** *(Hari 2 — Solo, 2-Wave)*: Dua petarung bergantian menghadang Brian di gerbang belakang.
+3. **Striker Taruna Hitam** *(Hari 3 — Solo)*: Gerakan cepat dengan tipuan ritme (*Feint*) yang memancing pemain salah tangkis.
+4. **★ Mini Boss: Elite Striker Taruna Hitam** *(Hari 4 — Support: Nadia • 2 Fase • 280 HP)*: Garda Depan berjaket varsity emas. Di Fase 2 (*Elite Overdrive*, HP ≤ 50%) melancarkan **2-Hit Combo (Feint → Serangan Merah Unblockable)**.
+5. **Algojo Taruna Hitam (Bruiser)** *(Hari 5 — Support Aktif)*: Bertubuh besar dengan dominasi serangan merah (*Unblockable*) yang wajib dihindari (*Dodge*).
+6. **Duo Algojo Taruna Hitam** *(Hari 6 — Support Aktif, 2-Wave)*: Dua algojo mencoba merusak persiapan panggung saat gladi bersih festival.
+7. **Final Boss: Raka Mahendra — Ketua Taruna Hitam** *(Hari 7 — Support Aktif)*: Duel puncak di Gerbang Senja dengan gabungan seluruh pola serangan + *Enrage Mode*.
 
 ---
 
-## 3. Mekanisme Alur & Interaksi Cerita
+## 3. Mekanisme Alur Cerita Linear & Interaksi
 
-Setiap hari (Hari 1–6) terdiri dari **3 Fase Utama**:
+Setiap hari (Hari 1–6) mengalir secara **linear dan natural** melalui **3 Fase Utama**:
 
-1. **Fase 1 — Jam Istirahat (Peta Sekolah):**
-   - Pemain memilih lokasi di **Peta SMA Nusantara Jaya**: menemui **Nadia** (Ruang Mading / Perpustakaan), menemui **Salsa** (Kantin / Matras Silat), atau memilih **Jalur Solo** (*Tetap di Kelas / Berlatih Sendiri*) untuk jalur *Lone Wolf*.
-   - **Perkenalan & Tukar Nomor HP:** Saat pertama kali menemui Nadia atau Salsa, Brian akan berkenalan terlebih dahulu dan mendapat pilihan untuk **bertukar nomor HP** atau **menolak secara sopan**.
-2. **Fase 2 — After Bell (Duel Senja):**
-   - Setelah bel pulang berbunyi, geng rival menghadang di sekitar gerbang/lapangan belakang. Pemain bertarung menggunakan mekanik *Parry*, *Dodge*, *Counter*, *Support*, dan *Item*.
-3. **Fase 3 — Malam Hari (HP & Chat):**
-   - **Belum punya kontak siapa pun:** Masuk ke mode **Malam Sunyi (*Silent Night*)** — tidak ada pesan masuk, Brian beristirahat sendirian dan langsung lanjut ke hari berikutnya.
-   - **Punya 1 kontak (Nadia atau Salsa):** Langsung masuk ke ruang chat dengan karakter tersebut (2 giliran balasan yang menambah Affinity).
-   - **Punya kedua kontak (Nadia & Salsa):** Muncul layar **Kotak Masuk HP**, sehingga pemain bebas memilih ingin membalas chat siapa malam itu—atau memilih **Abaikan & Tidur (Jalur Lone Wolf)**.
+1. **Fase 1 — Aktivitas Sekolah (Visual Novel):**
+   - Brian menjalani keseharian di kelas 11-A, perpustakaan, kantin, dan lapangan belakang, bertemu **Nadia** dan **Salsa** secara alami mengikuti perkembangan cerita.
+   - Setiap pilihan dialog bersifat **organik tanpa bocoran angka stat**, dan dapat menaikkan (`+`) maupun menurunkan (`-`) *Affinity* dengan respons hangat atau dingin yang berbeda.
+2. **Fase 2 — Persiapan & After Bell (Duel Senja):**
+   - Sebelum duel utama, pemain dapat mengikuti **Latihan Persiapan Harian** dan belanja di **Kantin & Dojo** (hadiah *Affinity* dibatasi 1x/hari selama Story Mode).
+   - **Ketersediaan Partner Support mengikuti kondisi cerita:**
+     - **Hari 1–3:** **Duel Solo** (Brian bertarung sendirian; hadiah persiapan dikonversi menjadi `+Max HP` & `+Koin`).
+     - **Hari 4:** **Support Nadia** (Nadia memantau dengan kamera; Salsa masih pemulihan cedera kaki).
+     - **Hari 5–7:** **Support Penuh** (Partner dengan *Affinity* tertinggi ikut mendampingi di arena).
+3. **Fase 3 — Malam Hari (Night Chat):**
+   - Di akhir Hari 1–6, Brian menerima pesan malam dari Nadia dan/atau Salsa dengan 2 giliran balasan yang turut memengaruhi *Affinity* (`+` / `-`).
 
 ---
 
 ## 4. Alur Cerita Chapter 1 (Hari 1 – Hari 7)
 
 ### Hari 1 (Senin) — *Murid Baru & Gerbang Senja*
-- Brian baru pindah ke kelas 11-A SMA Nusantara Jaya.
-- **Jam Istirahat:** Memilih berkenalan dengan **Nadia** di Ruang Mading, **Salsa** di Kantin, atau menyendiri di kelas.
-- **After Bell:** Brian memergoki **Brawler SMK Bina Karya** memalak adik kelas di gerbang belakang dan mengalahkannya dengan refleks silat.
+- Brian Pratama pindah ke kelas 11-A SMA Nusantara Jaya setelah berjanji pada ibunya untuk tidak lagi terlibat perkelahian.
+- Di perpustakaan ia berkenalan dengan **Nadia Larasati** (Ketua Mading), dan saat pulang sendirian lewat gerbang belakang ia melihat adik kelas 10 dipalak oleh **Brawler Taruna Hitam**.
+- **After Bell (Solo):** Brian mengalahkan Brawler Taruna Hitam dengan refleks silat defensifnya.
 
 ### Hari 2 (Selasa) — *Rumor di Papan Mading*
-- Kabar siswa baru yang mengalahkan anak SMK Bina Karya mulai menyebar di sekolah.
-- **Cabang Nadia:** Membahas rumor sabotase terhadap Festival Sekolah Hari Minggu dari sumber anonim.
-- **Cabang Salsa:** Membahas gerakan tangkisan silat Brian dan latihan dasar di kantin/lapangan.
-- **Cabang Solo:** Brian memantau situasi sekolah dari jauh tanpa terlibat terlalu dalam.
-- **After Bell:** Berhadapan dengan **Brawler Duo (Blok Timur)**.
+- Kabar anak baru kelas 11-A yang menumbangkan anggota Taruna Hitam langsung menyebar.
+- Brian bertemu **Salsa Kirana Putri** (Kapten Silat) yang langsung tertarik dengan kuda-kuda silatnya, sementara Nadia mulai menelusuri rumor sabotase Festival Minggu.
+- **After Bell (Solo):** Berhadapan dengan **Duo Brawler Taruna Hitam** (2-Wave).
 
 ### Hari 3 (Rabu) — *Serangan Kilat & Jejak Sabotase*
-- Gangguan mulai menyasar fasilitas sekolah.
-- **Cabang Nadia:** Menemukan kejanggalan dan keluhan soal tekanan menjaga berita mading tetap objektif.
-- **Cabang Salsa:** Pecahan kaca ditemukan di matras ekskul silat hingga membuat kaki Salsa sempat cedera ringan; Brian mengambil alih tugas menjaga gerbang.
-- **After Bell:** Berhadapan dengan **Striker Kilat Geng Barat** yang lincah dan memakai tipuan ritme (*Feint*).
+- Gangguan mulai menyasar fasilitas sekolah. Kaki Salsa terkilir saat latihan karena sabotase matras, sementara Nadia sibuk merevisi jadwal panitia festival.
+- **After Bell (Solo):** Brian menghadapi **Striker Taruna Hitam** yang lincah dan memakai tipuan ritme (*Feint*).
 
 ### Hari 4 (Kamis) — *Peringatan dari Sang Ketua*
-- Identitas dalang di balik semua gangguan terungkap: **Raka Mahendra**, Ketua Taruna Hitam.
-- **Cabang Nadia:** Berhasil memotret Raka dari kejauhan sebagai bukti ancaman terhadap festival.
-- **Cabang Salsa:** Kaki Salsa pulih 100% dan ia berjanji siap bertarung bahu-membahu menjaga gerbang.
-- **After Bell:** Berhadapan dengan **Elite Striker Taruna Hitam**.
+- Identitas dalang di balik seluruh gangguan terungkap: **Raka Mahendra**, Ketua Taruna Hitam dari SMK Taruna Karya.
+- Nadia berhasil memotret Raka dari kejauhan dan ikut memantau dari pinggir arena saat sore tiba.
+- **After Bell (Support: Nadia):** Berhadapan dengan **★ Mini Boss: Elite Striker Taruna Hitam** (2 Fase).
 
 ### Hari 5 (Jumat) — *Badai di Lapangan Belakang*
-- Intensitas serangan meningkat menjelang akhir pekan.
-- **Cabang Nadia / Salsa / Solo:** Mempererat kepercayaan (atau memperkuat tekad solo) menghadapi ancaman fisik yang jauh lebih berat.
-- **After Bell:** Berhadapan dengan **Bruiser Lapangan Belakang** bertubuh besar dengan serangan *Unblockable*.
+- Kaki Salsa pulih 100% dan siap turun penuh bersama Nadia menjaga keamanan sekolah menjelang akhir pekan.
+- **After Bell (Support Aktif):** Berhadapan dengan **Algojo Taruna Hitam (Bruiser)** bertubuh besar dengan serangan *Unblockable*.
 
-### Hari 6 (Sabtu) — *Tenang Sebelum Puncak (Bonding Event CG)*
-- Sehari sebelum Festival Sekolah.
-- **Cabang Nadia *(Bonding CG)*:** Momen hangat berdua di Ruang Mading saat merapikan persiapan terakhir (*bonus Support Gauge*).
-- **Cabang Salsa *(Bonding CG)*:** Momen senja di atap sekolah; Salsa mengajak Brian menjadi wakil kapten ekskul silat (*bonus Max HP*).
-- **Cabang Solo:** Brian berlatih seorang diri di kelas menjelang duel besar besok.
-- **After Bell:** **Duo Bruiser Taruna Hitam** mencoba menghancurkan panggung festival sebelum hari-H.
+### Hari 6 (Sabtu) — *Tenang Sebelum Panggung Berdiri*
+- Sehari sebelum Festival Sekolah saat gladi bersih berlangsung. Momen kedekatan bersama Nadia dan Salsa menguatkan tekad sebelum hari penentuan.
+- **After Bell (Support Aktif):** **Duo Algojo Taruna Hitam** mencoba menghancurkan panggung festival sebelum hari-H.
 
-### Hari 7 (Minggu) — *Festival Sekolah & Duel Penentu*
-- Festival Sekolah SMA Nusantara Jaya berlangsung meriah dengan lampion dan pentas seni hingga pukul 15.30 WIB.
-- Saat bel sore berbunyi, **Raka Mahendra** muncul langsung di Gerbang Senja dan menantang Brian satu lawan satu.
-- Hasil pertarungan melawan Raka serta total **Affinity** Brian dengan Nadia dan Salsa menentukan **Ending Chapter 1**.
+### Hari 7 (Minggu) — *Lampion, Bel Sore, dan Garis Terakhir*
+- Festival Sekolah SMA Nusantara Jaya berlangsung meriah dengan lampion dan pentas seni hingga sore hari.
+- Saat bel sore berbunyi, **Raka Mahendra** datang langsung ke Gerbang Senja dan menantang Brian satu lawan satu.
+- Hasil duel melawan Raka serta total **Affinity** Brian dengan Nadia dan Salsa menentukan **Ending Chapter 1**.
 
 ---
 
@@ -100,7 +95,7 @@ Setiap hari (Hari 1–6) terdiri dari **3 Fase Utama**:
 
 | No | Nama Ending | Kategori | Syarat Membuka |
 | :---: | :--- | :--- | :--- |
-| **1** | **Best Sparring Partner (Sahabat Seperjuangan)** | **★ True Ending Chapter 1 (Canon)** | Menang melawan Raka di Hari ke-7 dengan **Affinity tertinggi antara 50 – 79**. |
+| **1** | **Sahabat Seperjuangan (*Best Sparring Partner*)** | **★ True Ending Chapter 1 (Canon)** | Menang melawan Raka di Hari ke-7 dengan **Affinity tertinggi antara 50 – 79**. |
 | **2** | **Headline Hati di Ruang Mading** | Romance Route (Nadia) | Menang melawan Raka di Hari ke-7 dengan **Affinity Nadia ≥ 80** (dan ≥ Salsa). |
 | **3** | **Pasangan Tak Terkalahkan** | Romance Route (Salsa) | Menang melawan Raka di Hari ke-7 dengan **Affinity Salsa ≥ 80** (dan > Nadia). |
 | **4** | **Lone Wolf of Nusantara Jaya** | Neutral Ending | Menang melawan Raka di Hari ke-7 dengan **Affinity Nadia & Salsa keduanya < 50**. |
@@ -108,18 +103,13 @@ Setiap hari (Hari 1–6) terdiri dari **3 Fase Utama**:
 
 ### Ringkasan Cerita Setiap Ending
 
-1. **★ True Ending Chapter 1 (Canon) — *Best Sparring Partner (Sahabat Seperjuangan)***
-   > Festival Sekolah berjalan aman hingga malam puncak kembang api. Brian berdiri di balkon kelas bersama Nadia dan Salsa, menikmati suasana damai sebagai sahabat seperjuangan yang berhasil melindungi SMA Nusantara Jaya. **Ini adalah jalur resmi (Canon) yang menyambung langsung ke Chapter 2.**
-
+1. **★ True Ending Chapter 1 (Canon) — *Sahabat Seperjuangan (Best Sparring Partner)***
+   > Festival Sekolah berjalan aman dan meriah hingga malam puncak kembang api. Brian berdiri di balkon kelas lantai dua bersama Nadia dan Salsa, menikmati awal kisah terbaik bersama sahabat-sahabat barunya menuju Chapter 2.
 2. **Romance Route (Nadia) — *Headline Hati di Ruang Mading***
-   > Raka mengakui kekalahannya dan menarik mundur seluruh anggota Taruna Hitam. Senin paginya, papan mading utama menampilkan berita utama suksesnya Festival Sekolah. Di balik papan tersebut, Nadia tersenyum tipis sambil menyelipkan foto *candid* dirinya dan Brian bertuliskan: *"Subjek foto favoritku."*
-
+   > Raka mengakui kekalahannya dan menarik mundur seluruh anggota Taruna Hitam. Senin paginya, papan mading utama menampilkan berita besar suksesnya Festival Sekolah, dan Nadia menyelipkan foto *candid* dirinya bersama Brian bertuliskan: *"Subjek foto favoritku."*
 3. **Romance Route (Salsa) — *Pasangan Tak Terkalahkan***
-   > Pukulan *Counter* terakhir Brian merobohkan Raka di hadapan seluruh anggota geng rival. Sorak sorai pecah di lapangan. Salsa berlari memeluk lengan Brian dengan penuh semangat, mengumumkan kepada seluruh siswa bahwa duo kapten silat Nusantara Jaya siap membuka pendaftaran anggota baru.
-
+   > Begitu Raka mengakui kekalahannya, sorak sorai pecah dari anak-anak ekskul. Salsa berlari merangkul lengan Brian dengan penuh semangat dan mengumumkan bahwa duo kapten silat SMA Nusantara Jaya resmi membuka pendaftaran anggota baru.
 4. **Neutral Ending — *Lone Wolf of Nusantara Jaya***
-   > Raka tumbang dalam duel sunyi di gerbang belakang. Sebelum kerumunan siswa berdatangan, Brian sudah merapikan seragamnya dan berjalan pulang sendirian di bawah langit jingga, meninggalkan legenda tentang siswa pindahan misterius tak terkalahkan.
-
+   > Sebelum kerumunan siswa berdatangan ke gerbang belakang, Brian merapikan kerah seragamnya dan berjalan pulang sendirian di bawah langit jingga, meninggalkan legenda tentang siswa pindahan kelas 11-A yang tak terkalahkan.
 5. **Bad Ending — *Detention After Bell***
-   > Serangan beruntun Raka menembus pertahanan Brian tepat sebelum sirene mobil patroli dan guru piket tiba membubarkan kerumunan. Festival terpaksa dihentikan lebih awal, dan Brian menjalani hukuman skorsing di ruang BK sambil bertekad melatih kembali refleksnya.
-
+   > Serangan beruntun Raka menembus pertahanan Brian sebelum guru piket membubarkan kerumunan. Festival dihentikan lebih awal, dan Senin paginya Brian menjalani hukuman skorsing di ruang BK sambil bertekad melatih kembali refleksnya.

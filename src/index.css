@@ -6,10 +6,123 @@
   #root {
     height: 100%;
     margin: 0;
+    color-scheme: dark;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     overscroll-behavior: none;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
+
+  /* Custom Scrollbar Ramping & Menyatu Tema Anime Senja (Global untuk semua Modal & Panel) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(251, 191, 36, 0.35) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 6px 0;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(251, 191, 36, 0.28);
+    border-radius: 9999px;
+    transition: background 150ms ease;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgba(251, 191, 36, 0.65);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+.font-display {
+  font-family: 'Chakra Petch', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Panel Kaca Anime Senja (Hangat & Sinematik, bukan flat slate) */
+.vn-glass-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 14, 24, 0.90) 0%,
+    rgba(13, 10, 18, 0.96) 100%
+  );
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(251, 191, 36, 0.25);
+}
+
+.anime-title-white {
+  color: #ffffff;
+  text-shadow:
+    0 2px 0 rgba(124, 45, 18, 0.95),
+    0 6px 24px rgba(0, 0, 0, 0.9),
+    0 0 28px rgba(251, 191, 36, 0.35);
+}
+
+.anime-title-gold {
+  color: #fde68a;
+  text-shadow:
+    0 2px 0 rgba(153, 27, 27, 0.95),
+    0 6px 26px rgba(0, 0, 0, 0.92),
+    0 0 32px rgba(249, 115, 22, 0.55);
+}
+
+.menu-slash-btn {
+  position: relative;
+  background: linear-gradient(
+    90deg,
+    rgba(20, 10, 18, 0.86) 0%,
+    rgba(20, 10, 18, 0.62) 72%,
+    rgba(20, 10, 18, 0.15) 100%
+  );
+  border-left: 3px solid rgba(251, 191, 36, 0.55);
+  transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-slash-btn:hover {
+  transform: translateX(8px);
+  border-left-color: #fbbf24;
+  background: linear-gradient(
+    90deg,
+    rgba(194, 65, 12, 0.92) 0%,
+    rgba(153, 27, 27, 0.68) 70%,
+    rgba(153, 27, 27, 0.08) 100%
+  );
+}
+
+.menu-slash-primary {
+  position: relative;
+  background: linear-gradient(
+    90deg,
+    rgba(234, 88, 12, 0.95) 0%,
+    rgba(185, 28, 28, 0.85) 68%,
+    rgba(185, 28, 28, 0.25) 100%
+  );
+  border-left: 4px solid #fde047;
+  box-shadow: 0 8px 28px rgba(234, 88, 12, 0.35);
+  transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-slash-primary:hover {
+  transform: translateX(10px);
+  filter: brightness(1.1);
+}
+
+.anime-modal-surface {
+  background: linear-gradient(
+    165deg,
+    rgba(24, 15, 28, 0.97) 0%,
+    rgba(13, 10, 18, 0.98) 100%
+  );
 }
 
 /* Tampilkan overlay 'Putar HP ke Mode Landscape' otomatis hanya pada layar HP Portrait */
@@ -30,9 +143,16 @@
   }
   .compact-landscape-menu {
     top: auto !important;
-    bottom: 0.5rem !important;
-    gap: 0.3rem !important;
-    max-width: 245px !important;
+    bottom: 0.45rem !important;
+    gap: 0.28rem !important;
+    max-width: 255px !important;
+  }
+  .compact-landscape-logo h1 {
+    font-size: 1.35rem !important;
+    line-height: 1.05 !important;
+  }
+  .compact-landscape-logo p {
+    display: none !important;
   }
   .compact-landscape-menu button {
     padding-top: 0.35rem !important;
